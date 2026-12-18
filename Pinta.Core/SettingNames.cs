@@ -1,8 +1,6 @@
-using System.Data;
-
 namespace Pinta.Core;
 
-internal static class SettingNames
+public static class SettingNames
 {
 	internal const string DEFAULT_IMAGE_TYPE = "default-image-type";
 
@@ -16,18 +14,22 @@ internal static class SettingNames
 
 	internal const string SHOW_CANVAS_AXONOMETRIC_GRID = "show-canvas-axonometric-grid";
 	internal const string CANVAS_AXONOMETRIC_WIDTH = "canvas-axonometric-grid-width";
+	internal const string CANVAS_AXONOMETRIC_ANGLE = "canvas-axonometric-grid-angle";
+
+	public const string CANVAS_SELECTION_ANIMATED = "canvas-selection-animated";
 
 	internal const string PRIMARY_COLOR = "primary-color";
 	internal const string SECONDARY_COLOR = "secondary-color";
 	internal const string RECENT_COLORS = "recently-used-colors";
 
 	internal static string ToolAntialias (BaseTool tool)
-	{
-		return $"{tool.GetType ().Name.ToLowerInvariant ()}-antialias";
-	}
+		=> $"{tool.GetType ().Name.ToLowerInvariant ()}-antialias";
 
 	internal static string ToolAlphaBlend (BaseTool tool)
-	{
-		return $"{tool.GetType ().Name.ToLowerInvariant ()}-alpha-blend";
-	}
+		=> $"{tool.GetType ().Name.ToLowerInvariant ()}-alpha-blend";
+}
+
+public static class SettingDefaults
+{
+	public const bool CANVAS_SELECTION_ANIMATED = true;
 }

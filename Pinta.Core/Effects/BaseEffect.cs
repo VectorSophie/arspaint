@@ -25,9 +25,9 @@
 // THE SOFTWARE.
 
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using Cairo;
-using Mono.Addins;
 using Mono.Addins.Localization;
 
 namespace Pinta.Core;
@@ -80,16 +80,11 @@ public abstract class BaseEffect
 	/// </summary>
 	public EffectData? EffectData { get; protected set; }
 
-	/// <summary>
-	/// Launches the configuration dialog for this effect/adjustment.
-	/// If IsConfigurable is true, the ConfigDialogResponse event will be invoked when the user accepts or cancels the dialog.
-	/// </summary>
-	/// <returns>Whether the user's response was positive or negative</returns>
-	public virtual Task<bool> LaunchConfiguration ()
+	/// <summary>Launches the configuration dialog for this effect/adjustment.</summary>
+	/// <returns>Whether the user accepted the configuration</returns>
+	public virtual Task<bool> LaunchConfiguration (ILivePreviewSession session)
 	{
-		if (IsConfigurable)
-			throw new NotImplementedException ($"{GetType ()} is marked as configurable, but has not implemented LaunchConfiguration");
-
+		if (IsConfigurable) return session.LaunchSimpleEffectDialog ();
 		return Task.FromResult (true); // Placeholder
 	}
 
@@ -171,6 +166,25 @@ public abstract class BaseEffect
 }
 
 /// <summary>
+/// Base class for configurable effects whose dialog is the standard <c>SimpleEffectDialog<c/>
+/// built from their <see cref="EffectData"/>
+/// </summary>
+public abstract class ConfigurableEffect : BaseEffect
+{
+	private readonly IAddinLocalizer? localizer;
+
+	protected ConfigurableEffect (IAddinLocalizer? localizer = null)
+	{
+		this.localizer = localizer;
+	}
+
+	public sealed override bool IsConfigurable => true;
+
+	public override Task<bool> LaunchConfiguration (ILivePreviewSession session)
+		=> session.LaunchSimpleEffectDialog (localizer);
+}
+
+/// <summary>
 /// Holds the user configurable data used by this effect.
 /// </summary>
 public abstract class EffectData : ObservableObject
@@ -183,15 +197,6 @@ public abstract class EffectData : ObservableObject
 	/// <returns>An identical copy of this EffectData.</returns>
 	public virtual EffectData Clone ()
 		=> (EffectData) MemberwiseClone ();
-
-	/// <summary>
-	/// Fires the PropertyChanged event for this ObservableObject.
-	/// </summary>
-	/// <param name="propertyName">The name of the property that changed.</param>
-	public new void FirePropertyChanged (string? propertyName)
-	{
-		base.FirePropertyChanged (propertyName);
-	}
 
 	/// <summary>
 	/// Returns true if the current values of this EffectData do not modify the image. Returns false if current values modify the image.

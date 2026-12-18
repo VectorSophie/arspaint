@@ -35,13 +35,15 @@
 // THE SOFTWARE.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Cairo;
 using Pinta.Core;
 using Pinta.Gui.Widgets;
 
 namespace Pinta.Effects;
 
-public partial class LevelsDialog : Gtk.Dialog
+[GObject.Subclass<Gtk.Dialog>]
+public sealed partial class LevelsDialog
 {
 	private record struct ChannelsMask (bool B, bool G, bool R)
 	{
@@ -68,48 +70,57 @@ public partial class LevelsDialog : Gtk.Dialog
 
 	private ChannelsMask mask = new (R: true, G: true, B: true);
 
-	private readonly Gtk.CheckButton check_red;
-	private readonly Gtk.CheckButton check_green;
-	private readonly Gtk.CheckButton check_blue;
-	private readonly Gtk.Button button_auto;
-	private readonly Gtk.Button button_reset;
-	private readonly Gtk.SpinButton spin_in_low;
-	private readonly Gtk.SpinButton spin_in_high;
-	private readonly Gtk.SpinButton spin_out_low;
-	private readonly Gtk.SpinButton spin_out_high;
-	private readonly Gtk.SpinButton spin_out_gamma;
+	private Gtk.CheckButton check_red;
+	private Gtk.CheckButton check_green;
+	private Gtk.CheckButton check_blue;
+	private Gtk.Button button_auto;
+	private Gtk.Button button_reset;
+	private Gtk.SpinButton spin_in_low;
+	private Gtk.SpinButton spin_in_high;
+	private Gtk.SpinButton spin_out_low;
+	private Gtk.SpinButton spin_out_high;
+	private Gtk.SpinButton spin_out_gamma;
 
-	private readonly ColorGradientWidget gradient_input;
-	private readonly ColorGradientWidget gradient_output;
-	private readonly ColorPanelWidget colorpanel_in_high;
-	private readonly ColorPanelWidget colorpanel_in_low;
-	private readonly ColorPanelWidget colorpanel_out_high;
-	private readonly ColorPanelWidget colorpanel_out_mid;
-	private readonly ColorPanelWidget colorpanel_out_low;
-	private readonly HistogramWidget histogram_input;
-	private readonly HistogramWidget histogram_output;
-	private readonly IChromeService chrome;
-	private readonly IWorkspaceService workspace;
+	private ColorGradientWidget gradient_input;
+	private ColorGradientWidget gradient_output;
+	private ColorPanelWidget colorpanel_in_high;
+	private ColorPanelWidget colorpanel_in_low;
+	private ColorPanelWidget colorpanel_out_high;
+	private ColorPanelWidget colorpanel_out_mid;
+	private ColorPanelWidget colorpanel_out_low;
+	private HistogramWidget histogram_input;
+	private HistogramWidget histogram_output;
 
-	public LevelsData EffectData { get; }
+	private Gtk.Window parent_window = null!; // NRT - set via factory method
+	private Action<string?> on_changed = _ => { };
+	private IPaletteService palette = null!;
+	private IWorkspaceService workspace = null!;
 
-	public LevelsDialog (
-		IChromeService chrome,
-		IWorkspaceService workspace,
-		LevelsData effectData)
+	public LevelsData EffectData { get; private set; } = new ();
+
+	[MemberNotNull (nameof (check_red), nameof (check_green), nameof (check_blue))]
+	[MemberNotNull (nameof (button_auto), nameof (button_reset))]
+	[MemberNotNull (nameof (spin_in_low), nameof (spin_in_high), nameof (spin_out_low), nameof (spin_out_high), nameof (spin_out_gamma))]
+	[MemberNotNull (nameof (gradient_input), nameof (gradient_output))]
+	[MemberNotNull (nameof (colorpanel_in_high), nameof (colorpanel_in_low), nameof (colorpanel_out_high), nameof (colorpanel_out_mid), nameof (colorpanel_out_low))]
+	[MemberNotNull (nameof (histogram_input), nameof (histogram_output))]
+	partial void Initialize ()
 	{
 		const int SPACING = 6;
 
 		BoxStyle horizontalSpaced = new (Gtk.Orientation.Horizontal, SPACING);
 		BoxStyle verticalSpaced = new (Gtk.Orientation.Vertical, SPACING);
 
-		Gtk.CheckButton checkRed = new () { Label = Translations.GetString ("Red"), Active = true };
+		Gtk.CheckButton checkRed = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Red"));
+		checkRed.Active = true;
 		checkRed.OnToggled += HandleCheckRedToggled;
 
-		Gtk.CheckButton checkGreen = new () { Label = Translations.GetString ("Green"), Active = true };
+		Gtk.CheckButton checkGreen = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Green"));
+		checkGreen.Active = true;
 		checkGreen.OnToggled += HandleCheckGreenToggled;
 
-		Gtk.CheckButton checkBlue = new () { Label = Translations.GetString ("Blue"), Active = true };
+		Gtk.CheckButton checkBlue = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Blue"));
+		checkBlue.Active = true;
 		checkBlue.OnToggled += HandleCheckBlueToggled;
 
 		Gtk.Box hboxChecks = GtkExtensions.Box (
@@ -144,36 +155,46 @@ public partial class LevelsDialog : Gtk.Dialog
 		spinOutGamma.OnValueChanged += HandleSpinOutGammaValueChanged;
 		spinOutGamma.SetActivatesDefaultImmediate (true);
 
-		ColorGradientWidget gradientInput = new (2) { WidthRequest = 40 };
+		ColorGradientWidget gradientInput = ColorGradientWidget.New (2);
+		gradientInput.WidthRequest = 40;
 		gradientInput.DragGesture.OnDragBegin += HandleGradientDragBegin;
 		gradientInput.DragGesture.OnDragEnd += HandleGradientDragEnd;
 		gradientInput.ValueChanged += HandleGradientInputValueChanged;
 
-		ColorGradientWidget gradientOutput = new (3) { WidthRequest = 40 };
+		ColorGradientWidget gradientOutput = ColorGradientWidget.New (3);
+		gradientOutput.WidthRequest = 40;
 		gradientOutput.DragGesture.OnDragBegin += HandleGradientDragBegin;
 		gradientOutput.DragGesture.OnDragEnd += HandleGradientDragEnd;
 		gradientOutput.ValueChanged += HandleGradientOutputValueChanged;
 
-		ColorPanelWidget colorPanelInHigh = new () { HeightRequest = 24 };
+		ColorPanelWidget colorPanelInHigh = ColorPanelWidget.New ();
+		colorPanelInHigh.HeightRequest = 24;
 		colorPanelInHigh.ClickGesture.OnPressed += HandleColorPanelButtonPressEvent;
 
-		ColorPanelWidget colorPanelInLow = new () {
-			HeightRequest = 24,
-			Valign = Gtk.Align.End,
-			Vexpand = true
-		};
+		ColorPanelWidget colorPanelInLow = ColorPanelWidget.New ();
+		colorPanelInLow.HeightRequest = 24;
+		colorPanelInLow.Valign = Gtk.Align.End;
+		colorPanelInLow.Vexpand = true;
 		colorPanelInLow.ClickGesture.OnPressed += HandleColorPanelButtonPressEvent;
 
-		ColorPanelWidget colorPanelOutLow = new () { HeightRequest = 24 };
+		ColorPanelWidget colorPanelOutLow = ColorPanelWidget.New ();
+		colorPanelOutLow.HeightRequest = 24;
 		colorPanelOutLow.ClickGesture.OnPressed += HandleColorPanelButtonPressEvent;
 
-		ColorPanelWidget colorPanelOutMid = new () { HeightRequest = 24 };
+		ColorPanelWidget colorPanelOutMid = ColorPanelWidget.New ();
+		colorPanelOutMid.HeightRequest = 24;
 
-		ColorPanelWidget colorPanelOutHigh = new () { HeightRequest = 24 };
+		ColorPanelWidget colorPanelOutHigh = ColorPanelWidget.New ();
+		colorPanelOutHigh.HeightRequest = 24;
 		colorPanelOutHigh.ClickGesture.OnPressed += HandleColorPanelButtonPressEvent;
 
-		HistogramWidget histogramInput = new () { WidthRequest = 130, FlipHorizontal = true };
-		HistogramWidget histogramOutput = new () { WidthRequest = 130 };
+		HistogramWidget histogramInput = HistogramWidget.New ();
+		histogramInput.WidthRequest = 130;
+		histogramInput.Hexpand = true;
+		histogramInput.FlipHorizontal = true;
+		HistogramWidget histogramOutput = HistogramWidget.New ();
+		histogramOutput.WidthRequest = 130;
+		histogramOutput.Hexpand = true;
 
 		Gtk.Box vboxInput = GtkExtensions.Box (
 			verticalSpaced,
@@ -241,16 +262,10 @@ public partial class LevelsDialog : Gtk.Dialog
 		// --- Initialization (Gtk.Window)
 
 		Title = Translations.GetString ("Levels Adjustment");
-		TransientFor = chrome.MainWindow;
 		Modal = true;
-		Resizable = false;
+		Resizable = true;
 
 		// --- Initialization (LevelsDialog)
-
-		this.chrome = chrome;
-		this.workspace = workspace;
-
-		EffectData = effectData;
 
 		// --- TODO: Refactor
 
@@ -279,11 +294,6 @@ public partial class LevelsDialog : Gtk.Dialog
 		Gtk.Box contentArea = this.GetContentAreaBox ();
 		contentArea.Append (hboxLayout);
 
-		UpdateInputHistogram ();
-		Reset ();
-		UpdateLevels ();
-		MaskChanged ();
-
 		Gtk.Box CreateLabelledWidget (Gtk.Widget widget, string label)
 		{
 			widget.Vexpand = true;
@@ -304,13 +314,36 @@ public partial class LevelsDialog : Gtk.Dialog
 		}
 	}
 
+	public static LevelsDialog New (
+		Gtk.Window parent,
+		IPaletteService palette,
+		IWorkspaceService workspace,
+		LevelsData effectData,
+		Action<string?> onChanged)
+	{
+		LevelsDialog dialog = NewWithProperties ([]);
+		dialog.TransientFor = parent;
+		dialog.parent_window = parent;
+		dialog.palette = palette;
+		dialog.workspace = workspace;
+		dialog.EffectData = effectData;
+		dialog.on_changed = onChanged;
+
+		dialog.UpdateInputHistogram ();
+		dialog.Reset ();
+		dialog.UpdateLevels ();
+		dialog.MaskChanged ();
+
+		return dialog;
+	}
+
 	private UnaryPixelOps.Level Levels {
 		get => EffectData.Levels;
 		set => EffectData.Levels = value;
 	}
 
 	private void UpdateLivePreview ()
-		=> EffectData.FirePropertyChanged (nameof (Levels));
+		=> on_changed (nameof (Levels));
 
 	private void UpdateInputHistogram ()
 	{
@@ -617,7 +650,7 @@ public partial class LevelsDialog : Gtk.Dialog
 		MaskChanged ();
 	}
 
-	private void HandleColorPanelButtonPressEvent (
+	private async void HandleColorPanelButtonPressEvent (
 		Gtk.GestureClick controller,
 		Gtk.GestureClick.PressedSignalArgs args)
 	{
@@ -627,41 +660,38 @@ public partial class LevelsDialog : Gtk.Dialog
 		ColorPanelWidget panel = (ColorPanelWidget?) controller.GetWidget () ??
 				throw new Exception ("Controller widget should be non-null");
 
-		var ccd = Gtk.ColorChooserDialog.New (Translations.GetString ("Choose Color"), chrome.MainWindow);
-		ccd.UseAlpha = true;
-		ccd.SetRgba (panel.CairoColor.ToGdkRGBA ());
+		using ColorPickerDialog ccd = ColorPickerDialog.New (
+			parent_window,
+			palette,
+			new SingleColor (panel.CairoColor),
+			primarySelected: true,
+			livePalette: false,
+			windowTitle: Translations.GetString ("Choose Color")
+		);
+		ccd.Modal = true;
 
-		var response = ccd.RunBlocking ();
-		if (response == Gtk.ResponseType.Ok) {
-			ccd.GetRgba (out Gdk.RGBA rgba);
-			ColorBgra col = rgba.ToCairoColor ().ToColorBgra ();
+		try {
+			Gtk.ResponseType response = await ccd.RunAsync ();
 
-			if (panel == colorpanel_in_low) {
+			if (response != Gtk.ResponseType.Ok)
+				return;
+
+			ColorBgra col = ((SingleColor) ccd.Colors).Color.ToColorBgra ();
+
+			if (panel == colorpanel_in_low)
 				Levels.ColorInLow = col;
-			} else if (panel == colorpanel_in_high) {
+			else if (panel == colorpanel_in_high)
 				Levels.ColorInHigh = col;
-			} else if (panel == colorpanel_out_low) {
+			else if (panel == colorpanel_out_low)
 				Levels.ColorOutLow = col;
-				//                } else if (panel == colorpanelOutMid) {
-				//                    ColorBgra lo = Levels.ColorInLow;
-				//                    ColorBgra md = histogramInput.Histogram.GetMeanColor();
-				//                    ColorBgra hi = Levels.ColorInHigh;
-				//                    ColorBgra out_lo = Levels.ColorOutLow;
-				//                    ColorBgra out_hi = Levels.ColorOutHigh;
-				//
-				//                    for (int i = 0; i < 3; i++) {
-				//                        double logA = (col[i] - out_lo[i]) / (out_hi[i] - out_lo[i]);
-				//                        double logBase = (md[i] - lo[i]) / (hi[i] - lo[i]);
-				//                        double logVal = (logBase == 1.0) ? 0.0 : Math.Log (logA, logBase);
-				//
-				//                        Levels.SetGamma(i, (float)Utility.Clamp (logVal, 0.1, 10.0));
-				//                    }
-			} else if (panel == colorpanel_out_high) {
+			else if (panel == colorpanel_out_high)
 				Levels.ColorOutHigh = col;
-			}
-		}
 
-		ccd.Destroy ();
+			UpdateFromLevelsOp ();
+			UpdateLevels ();
+		} finally {
+			ccd.Destroy ();
+		}
 
 		UpdateFromLevelsOp ();
 		UpdateLevels ();

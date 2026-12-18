@@ -11,6 +11,9 @@ internal sealed partial class BlendOpTests
 	private static readonly ImmutableArray<TestCaseData> screen_io_cases;
 	private static readonly ImmutableArray<TestCaseData> darken_io_cases;
 	private static readonly ImmutableArray<TestCaseData> lighten_io_cases;
+	private static readonly ImmutableArray<TestCaseData> difference_io_cases;
+	private static readonly ImmutableArray<TestCaseData> color_dodge_io_cases;
+	private static readonly ImmutableArray<TestCaseData> overlay_io_cases;
 
 	private static readonly ImmutableArray<TestCaseData> op_name_cases;
 	private static readonly ImmutableArray<TestCaseData> visual_cases;
@@ -22,32 +25,47 @@ internal sealed partial class BlendOpTests
 		UserBlendOps.ScreenBlendOp screenOp = new ();
 		UserBlendOps.DarkenBlendOp darkenOp = new ();
 		UserBlendOps.LightenBlendOp lightenOp = new ();
+		UserBlendOps.DifferenceBlendOp differenceOp = new ();
+		UserBlendOps.ColorDodgeBlendOp colorDodgeOp = new ();
+		UserBlendOps.OverlayBlendOp overlayOp = new ();
 
 		normal_op = normalOp;
 		multiply_op = multiplyOp;
 		screen_op = screenOp;
 		darken_op = darkenOp;
 		lighten_op = lightenOp;
+		difference_op = differenceOp;
+		color_dodge_op = colorDodgeOp;
+		overlay_op = overlayOp;
 
 		normal_io_cases = [.. CreateNormalIOCases (normalOp)];
 		multiply_io_cases = [.. CreateMultiplyIOCases (multiplyOp)];
 		screen_io_cases = [.. CreateScreenIOCases (screenOp)];
 		darken_io_cases = [.. CreateDarkenIOCases (darkenOp)];
 		lighten_io_cases = [.. CreateLightenIOCases (lightenOp)];
+		difference_io_cases = [.. CreateDifferenceIOCases (differenceOp)];
+		color_dodge_io_cases = [.. CreateColorDodgeIOCases (colorDodgeOp)];
+		overlay_io_cases = [.. CreateOverlayIOCases (overlayOp)];
 
 		op_name_cases = [.. NamingTests (
 			normalOp,
 			multiplyOp,
 			screenOp,
 			darkenOp,
-			lightenOp)];
+			lightenOp,
+			differenceOp,
+			colorDodgeOp,
+			overlayOp)];
 
 		visual_cases = [.. VisualTests (
 			normalOp,
 			multiplyOp,
 			screenOp,
 			darkenOp,
-			lightenOp)];
+			lightenOp,
+			differenceOp,
+			colorDodgeOp,
+			overlayOp)];
 	}
 
 	[TestCaseSource (nameof (op_name_cases))]
@@ -61,6 +79,9 @@ internal sealed partial class BlendOpTests
 	[TestCaseSource (nameof (screen_io_cases))]
 	[TestCaseSource (nameof (darken_io_cases))]
 	[TestCaseSource (nameof (lighten_io_cases))]
+	[TestCaseSource (nameof (difference_io_cases))]
+	[TestCaseSource (nameof (color_dodge_io_cases))]
+	[TestCaseSource (nameof (overlay_io_cases))]
 	public void Output_Is_Expected (UserBlendOp blendOp, ColorBgra bottom, ColorBgra top, ColorBgra expected)
 	{
 		ColorBgra result = blendOp.Apply (bottom, top);

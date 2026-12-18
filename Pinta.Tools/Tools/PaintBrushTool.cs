@@ -1,21 +1,21 @@
-// 
+//
 // PaintBrushTool.cs
-//  
+//
 // Author:
 //       Jonathan Pobst <monkey@jpobst.com>
-// 
+//
 // Copyright (c) 2010 Jonathan Pobst
-// 
+//
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -36,39 +36,64 @@ namespace Pinta.Tools;
 public sealed class PaintBrushTool : BaseBrushTool
 {
 	private readonly IPaintBrushService brushes;
+	private readonly IWorkspaceService workspace;
 
 	private BasePaintBrush? default_brush;
 	private BasePaintBrush? active_brush;
 	private PointI? last_point = PointI.Zero;
+	private RectangleI? stroke_dirty_rect;
 	private uint? open_repeating_draw_id;
+	private Box brush_specific_options_box;
 
 	public PaintBrushTool (IServiceProvider services) : base (services)
 	{
 		brushes = services.GetService<IPaintBrushService> ();
+		foreach (BasePaintBrush brush in brushes) {
+			brush.OnCursorChanged += () => SetCursorFromBrush (brush);
+		}
 
 		default_brush = brushes.FirstOrDefault ();
 		active_brush = default_brush;
 
-		brushes.BrushAdded += (_, _) => RebuildBrushComboBox ();
+		brushes.BrushAdded += (_, a) => {
+			RebuildBrushComboBox ();
+			a.Brush.OnCursorChanged += () => SetCursorFromBrush (a.Brush);
+		};
 		brushes.BrushRemoved += (_, _) => RebuildBrushComboBox ();
+
+		brush_specific_options_box = Box.New (Orientation.Horizontal, 10);
+
+		workspace = services.GetService<IWorkspaceService> ();
+
+		// Update cursor on zoom
+		workspace.ViewSizeChanged += (_, _) => {
+			if (IsActiveTool ()) {
+				if (active_brush is null) {
+					SetCursor (DefaultCursor);
+				} else {
+					SetCursorFromBrush (active_brush);
+				}
+			}
+		};
 	}
 
 	public override string Name => Translations.GetString ("Paintbrush");
 	public override string Icon => Pinta.Resources.Icons.ToolPaintBrush;
 	public override string StatusBarText => Translations.GetString ("Left click to draw with primary color, right click to draw with secondary color.");
-	public override bool CursorChangesOnZoom => true;
 	public override Gdk.Key ShortcutKey => new (Gdk.Constants.KEY_B);
 	public override int Priority => 21;
 
 	public override Gdk.Cursor DefaultCursor {
 		get {
+			double scale = workspace.GetScale ();
 			var icon = GdkExtensions.CreateIconWithShape ("Cursor.Paintbrush.png",
-							CursorShape.Ellipse, BrushWidth, 8, 24,
+							CursorShape.Ellipse, scale, BrushWidth, 8, 24,
 							out var iconOffsetX, out var iconOffsetY);
 
 			return Gdk.Cursor.NewFromTexture (icon, iconOffsetX, iconOffsetY, null);
 		}
 	}
+
 
 	protected override void OnBuildToolBar (Box tb)
 	{
@@ -78,6 +103,13 @@ public sealed class PaintBrushTool : BaseBrushTool
 
 		tb.Append (BrushLabel);
 		tb.Append (BrushComboBox);
+
+		RebuildBrushSpecificOptions ();
+		brush_specific_options_box.MarginStart = 10;
+		tb.Append (brush_specific_options_box);
+		if (active_brush is not null) {
+			active_brush.UpdateLineWidth (BrushWidth);
+		}
 	}
 
 	protected override void OnMouseDown (Document document, ToolMouseEventArgs e)
@@ -119,9 +151,6 @@ public sealed class PaintBrushTool : BaseBrushTool
 		if (!last_point.HasValue)
 			last_point = e.Point;
 
-		if (document.Workspace.PointInCanvas (e.PointDouble))
-			surface_modified = true;
-
 		var surf = document.Layers.ToolLayer.Surface;
 		using Context g = document.CreateClippedToolContext ();
 
@@ -135,6 +164,13 @@ public sealed class PaintBrushTool : BaseBrushTool
 
 		CancelRepeatingDraw ();
 		var invalidate_rect = active_brush.DoMouseMove (g, surf, strokeArgs);
+		if (stroke_dirty_rect is null)
+			stroke_dirty_rect = invalidate_rect;
+		else
+			stroke_dirty_rect = stroke_dirty_rect.Value.Union (invalidate_rect);
+
+		if (!document.ClampToImageSize (invalidate_rect).IsEmpty)
+			surface_modified = true;
 
 		// If we draw partially offscreen, Cairo gives us a bogus
 		// dirty rectangle, so redraw everything.
@@ -164,6 +200,15 @@ public sealed class PaintBrushTool : BaseBrushTool
 		base.OnMouseUp (document, e);
 
 		active_brush?.DoMouseUp ();
+
+		if (stroke_dirty_rect != null) {
+			if (document.Workspace.IsPartiallyOffscreen (stroke_dirty_rect.Value))
+				document.Workspace.Invalidate ();
+			else
+				document.Workspace.Invalidate (document.ClampToImageSize (stroke_dirty_rect.Value));
+
+			stroke_dirty_rect = null;
+		}
 	}
 
 	protected override void OnSaveSettings (ISettingsService settings)
@@ -172,6 +217,21 @@ public sealed class PaintBrushTool : BaseBrushTool
 
 		if (brush_combo_box is not null)
 			settings.PutSetting (SettingNames.PAINT_BRUSH_BRUSH, brush_combo_box.ComboBox.Active);
+
+		if (active_brush is not null) {
+			foreach (var option in active_brush.Options) {
+				option.SaveValueToSettings (settings);
+			}
+		}
+	}
+
+	protected override void OnBrushWidthChanged ()
+	{
+		if (active_brush is null) {
+			base.OnBrushWidthChanged ();
+		} else {
+			active_brush.UpdateLineWidth (BrushWidth);
+		}
 	}
 
 	private Label? brush_label;
@@ -181,13 +241,17 @@ public sealed class PaintBrushTool : BaseBrushTool
 	private Gtk.Separator Separator => separator ??= GtkExtensions.CreateToolBarSeparator ();
 	private Label BrushLabel => brush_label ??= Label.New (string.Format (" {0}:  ", Translations.GetString ("Type")));
 
+
 	private ToolBarComboBox BrushComboBox {
 		get {
 			if (brush_combo_box is null) {
-				brush_combo_box = new ToolBarComboBox (100, 0, false);
+				brush_combo_box = ToolBarComboBox.New (100, 0, false);
 				brush_combo_box.ComboBox.OnChanged += (o, e) => {
 					var brush_name = brush_combo_box.ComboBox.GetActiveText ();
 					active_brush = brushes.SingleOrDefault (brush => brush.Name == brush_name) ?? default_brush;
+					if (active_brush is not null) {
+						active_brush.UpdateLineWidth (BrushWidth);
+					}
 				};
 
 				RebuildBrushComboBox ();
@@ -215,6 +279,7 @@ public sealed class PaintBrushTool : BaseBrushTool
 			BrushComboBox.ComboBox.AppendText (brush.Name);
 
 		BrushComboBox.ComboBox.Active = 0;
+		BrushComboBox.ComboBox.OnChanged += (cbx, ev) => RebuildBrushSpecificOptions ();
 	}
 
 	private void CancelRepeatingDraw ()
@@ -225,4 +290,23 @@ public sealed class PaintBrushTool : BaseBrushTool
 		}
 	}
 
+	private void RebuildBrushSpecificOptions ()
+	{
+		brush_specific_options_box.RemoveAll ();
+		if (active_brush is not null) {
+			foreach (var option in active_brush.Options) {
+				brush_specific_options_box.Append (ToolOptionWidgetService.GetWidgetForOption (option));
+			}
+		}
+	}
+
+	private void SetCursorFromBrush (BasePaintBrush brush)
+	{
+		Gdk.Cursor? brush_cursor = brush.GetCursor ();
+		if (brush_cursor is null) {
+			SetCursor (DefaultCursor);
+		} else {
+			SetCursor (brush_cursor);
+		}
+	}
 }

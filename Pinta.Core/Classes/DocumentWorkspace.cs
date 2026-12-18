@@ -33,7 +33,6 @@ public sealed class DocumentWorkspace
 	private readonly Document document;
 
 	private readonly ActionManager actions;
-	private readonly ToolManager tools;
 
 	private enum ZoomType
 	{
@@ -44,15 +43,13 @@ public sealed class DocumentWorkspace
 
 	internal DocumentWorkspace (
 		ActionManager actions,
-		ToolManager tools,
 		Document document)
 	{
 		this.actions = actions;
-		this.tools = tools;
 
 		this.document = document;
 
-		History = new DocumentHistory (actions.Edit, document);
+		History = new DocumentHistory (document);
 	}
 
 	#region Public Events
@@ -116,11 +113,6 @@ public sealed class DocumentWorkspace
 			ViewSize = GetNewViewSize (document.ImageSize, value);
 
 			Invalidate ();
-
-			if (tools.CurrentTool?.CursorChangesOnZoom == true) {
-				//The current tool's cursor changes when the zoom changes.
-				tools.CurrentTool.SetCursor (tools.CurrentTool.DefaultCursor);
-			}
 		}
 	}
 

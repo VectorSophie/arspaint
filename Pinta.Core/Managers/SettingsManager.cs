@@ -1,21 +1,21 @@
-// 
+//
 // SettingsManager.cs
-//  
+//
 // Author:
 //       Jonathan Pobst <monkey@jpobst.com>
-// 
+//
 // Copyright (c) 2010 Jonathan Pobst
-// 
+//
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -33,6 +33,11 @@ using System.Xml;
 using System.Xml.Linq;
 
 namespace Pinta.Core;
+
+public sealed class SettingChangedEventArgs (string key) : EventArgs
+{
+	public string Key { get; } = key;
+}
 
 public interface ISettingsService
 {
@@ -57,6 +62,11 @@ public interface ISettingsService
 	/// a chance to call PutSetting to store setting.
 	/// </summary>
 	event EventHandler? SaveSettingsBeforeQuit;
+
+	/// <summary>
+	/// An event that is fired when a setting has been changed.
+	/// </summary>
+	event EventHandler<SettingChangedEventArgs>? SettingChanged;
 }
 
 public sealed class SettingsManager : ISettingsService
@@ -70,6 +80,8 @@ public sealed class SettingsManager : ISettingsService
 	/// when the user is closing the application.
 	/// </summary>
 	public event EventHandler? SaveSettingsBeforeQuit;
+
+	public event EventHandler<SettingChangedEventArgs>? SettingChanged;
 
 	public SettingsManager ()
 	{
@@ -94,10 +106,15 @@ public sealed class SettingsManager : ISettingsService
 				continue;
 
 			// Kinda cheating because we know there are only a few types stored in here
-			switch (node.Attribute ("type")?.Value) {
+			string? value = node.Attribute ("type")?.Value;
+			switch (value) {
 				case "System.Int32":
 					if (int.TryParse (node.Value, out var i))
 						PutSetting (name, i);
+					break;
+				case "System.Double":
+					if (double.TryParse (node.Value, out double d))
+						PutSetting (name, d);
 					break;
 				case "System.Boolean":
 					if (bool.TryParse (node.Value, out var b))
@@ -106,6 +123,9 @@ public sealed class SettingsManager : ISettingsService
 				case "System.String":
 					if (node.Value is string s)
 						PutSetting (name, s);
+					break;
+				default:
+					System.Console.WriteLine ($"Unknown setting type {value} for {name}");
 					break;
 			}
 		}
@@ -134,6 +154,8 @@ public sealed class SettingsManager : ISettingsService
 	public void PutSetting (string key, object value)
 	{
 		settings[key] = value;
+
+		SettingChanged?.Invoke (this, new (key));
 	}
 
 	public void DoSaveSettingsBeforeQuit ()

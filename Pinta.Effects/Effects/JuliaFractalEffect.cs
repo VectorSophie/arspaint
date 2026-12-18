@@ -34,19 +34,15 @@ public sealed class JuliaFractalEffect : BaseEffect
 	public JuliaFractalData Data
 		=> (JuliaFractalData) EffectData!;  // NRT - Set in constructor
 
-	private readonly IChromeService chrome;
 	private readonly IPaletteService palette;
-	private readonly IWorkspaceService workspace;
 	public JuliaFractalEffect (IServiceProvider services)
 	{
-		chrome = services.GetService<IChromeService> ();
 		palette = services.GetService<IPaletteService> ();
-		workspace = services.GetService<IWorkspaceService> ();
 		EffectData = new JuliaFractalData ();
 	}
 
-	public override Task<bool> LaunchConfiguration ()
-		=> chrome.LaunchSimpleEffectDialog (this, workspace);
+	public override Task<bool> LaunchConfiguration (ILivePreviewSession session)
+		=> session.LaunchSimpleEffectDialog ();
 
 	// Algorithm Code Ported From PDN
 
@@ -156,9 +152,11 @@ public sealed class JuliaFractalEffect : BaseEffect
 		public ColorSchemeSource ColorSchemeSource { get; set; } = ColorSchemeSource.PresetGradient;
 
 		[Caption ("Color Scheme")]
+		[VisibleWhen (nameof (ShowColorScheme))]
 		public PresetGradients ColorScheme { get; set; } = PresetGradients.Bonfire;
 
 		[Caption ("Random Color Scheme Seed")]
+		[VisibleWhen (nameof (ShowColorSchemeSeed))]
 		public RandomSeed ColorSchemeSeed { get; set; } = new (0);
 
 		[Caption ("Reverse Color Scheme")]
@@ -166,5 +164,11 @@ public sealed class JuliaFractalEffect : BaseEffect
 
 		[Caption ("Angle")]
 		public DegreesAngle Angle { get; set; } = new (0);
+
+		[Skip]
+		public bool ShowColorScheme => ColorSchemeSource == ColorSchemeSource.PresetGradient;
+
+		[Skip]
+		public bool ShowColorSchemeSeed => ColorSchemeSource == ColorSchemeSource.Random;
 	}
 }

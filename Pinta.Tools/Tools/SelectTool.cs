@@ -26,8 +26,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Linq;
 using Pinta.Core;
 
 namespace Pinta.Tools;
@@ -39,10 +37,13 @@ public abstract class SelectTool : BaseTool
 
 	private SelectionHistoryItem? hist = default;
 	private CombineMode combine_mode = default;
+	private Gtk.Separator? mode_sep;
+	private ToolBarDropDownButton? auto_scroll_button;
 
 	public override Gdk.Key ShortcutKey => new (Gdk.Constants.KEY_S);
 	public override bool IsSelectionTool => true;
 	protected override bool ShowAntialiasingButton => false;
+	private bool IsAutoScroll => AutoScrollButton.SelectedItem.GetTagOrDefault (true);
 	private readonly RectangleHandle handle;
 	public override IEnumerable<IToolHandle> Handles => [handle];
 
@@ -62,6 +63,17 @@ public abstract class SelectTool : BaseTool
 	{
 		base.OnBuildToolBar (tb);
 		workspace.SelectionHandler.BuildToolbar (tb, Settings);
+
+		tb.Append (Separator);
+
+		tb.Append (AutoScrollButton);
+	}
+
+	private static PointD AdjustMousePosition (Document document, in PointD position)
+	{
+		double x = Math.Round (Math.Clamp (position.X, 0, document.ImageSize.Width));
+		double y = Math.Round (Math.Clamp (position.Y, 0, document.ImageSize.Height));
+		return new (x, y);
 	}
 
 	protected override void OnMouseDown (Document document, ToolMouseEventArgs e)
@@ -73,20 +85,20 @@ public abstract class SelectTool : BaseTool
 		hist = new SelectionHistoryItem (workspace, Icon, Name);
 		hist.TakeSnapshot ();
 
-		if (!handle.BeginDrag (e.PointDouble, document.ImageSize)) {
-			// Start drawing a new rectangle.
-			combine_mode = PintaCore.Workspace.SelectionHandler.DetermineCombineMode (e);
+		if (handle.BeginDrag (e.PointDouble, document.ImageSize))
+			return;
 
-			double x = Math.Round (Math.Clamp (e.PointDouble.X, 0, document.ImageSize.Width));
-			double y = Math.Round (Math.Clamp (e.PointDouble.Y, 0, document.ImageSize.Height));
-			handle.Rectangle = new (x, y, 0.0, 0.0);
+		// Start drawing a new rectangle.
+		combine_mode = PintaCore.Workspace.SelectionHandler.DetermineCombineMode (e);
 
-			document.PreviousSelection = document.Selection.Clone ();
-			document.Selection.SelectionPolygons.Clear ();
+		PointD adjusted = AdjustMousePosition (document, e.PointDouble);
+		handle.Rectangle = new (adjusted.X, adjusted.Y, 0.0, 0.0);
 
-			if (!handle.BeginDrag (new PointD (x, y), document.ImageSize))
-				throw new InvalidOperationException ("Should be able to start drawing a new rectangle!");
-		}
+		document.PreviousSelection = document.Selection.Clone ();
+		document.Selection.SelectionPolygons.Clear ();
+
+		if (!handle.BeginDrag (adjusted, document.ImageSize))
+			throw new InvalidOperationException ("Should be able to start drawing a new rectangle!");
 	}
 
 	protected override void OnMouseMove (Document document, ToolMouseEventArgs e)
@@ -96,16 +108,41 @@ public abstract class SelectTool : BaseTool
 			return;
 		}
 
-		handle.UpdateDrag (e.PointDouble, e.IsShiftPressed);
+		PointD adjusted = AdjustMousePosition (document, e.PointDouble);
+		handle.UpdateDrag (adjusted, e.IsShiftPressed);
 
 		ReDraw (document);
 
 		SelectionModeHandler.PerformSelectionMode (document, combine_mode, document.Selection.SelectionPolygons);
+
+		if (!IsAutoScroll)
+			return;
+
+		var view = (Gtk.Viewport) document.Workspace.Canvas.Parent!;
+		var h_adjust = view.GetHadjustment ()!.PageSize;
+		var v_adjust = view.GetVadjustment ()!.PageSize;
+
+		//step of 10 pixels or of 1% of visible area, whichever is greater
+		int canvasStep = (int) Math.Max (10, h_adjust * 0.01);
+
+		PointI direction = default;
+		if (e.RootPoint.X < 0)
+			direction = new PointI (-canvasStep, 0); //move left
+		if (e.RootPoint.Y < 0)
+			direction = new PointI (0, -canvasStep); //move up
+		if (e.RootPoint.X > h_adjust)
+			direction = new PointI (canvasStep, 0); //move right
+		if (e.RootPoint.Y > v_adjust)
+			direction = new PointI (0, canvasStep); //move down
+
+		if (direction != default)
+			document.Workspace.ScrollCanvas (direction);
 	}
 
 	protected override void OnMouseUp (Document document, ToolMouseEventArgs e)
 	{
-		if (handle.HasDragged (e.PointDouble)) {
+		PointD adjusted = AdjustMousePosition (document, e.PointDouble);
+		if (handle.HasDragged (adjusted) && handle.Rectangle.Width > 0 && handle.Rectangle.Height > 0) {
 			ReDraw (document);
 
 			SelectionModeHandler.PerformSelectionMode (document, combine_mode, document.Selection.SelectionPolygons);
@@ -155,6 +192,10 @@ public abstract class SelectTool : BaseTool
 		base.OnSaveSettings (settings);
 
 		workspace.SelectionHandler.OnSaveSettings (settings);
+
+		if (auto_scroll_button is not null) {
+			settings.PutSetting (SettingNames.SELECTION_MODE, auto_scroll_button.SelectedIndex);
+		}
 	}
 
 	private void ReDraw (Document document)
@@ -210,5 +251,23 @@ public abstract class SelectTool : BaseTool
 		DocumentSelection selection = document.Selection;
 		handle.Rectangle = selection.HandleBounds;
 		ShowHandles (document.Selection.Visible && tools.CurrentTool == this);
+	}
+
+	private Gtk.Separator Separator => mode_sep ??= GtkExtensions.CreateToolBarSeparator ();
+
+	private ToolBarDropDownButton AutoScrollButton {
+		get {
+			if (auto_scroll_button is null) {
+				auto_scroll_button ??= ToolBarDropDownButton.New ();
+
+				auto_scroll_button.AddItem (Translations.GetString ("Autoscroll On"), Pinta.Resources.Icons.EffectsBlursZoomBlur, true);
+				auto_scroll_button.AddItem (Translations.GetString ("Autoscroll Off"), Pinta.Resources.Icons.EffectsBlursUnfocus, false);
+
+				auto_scroll_button.SelectedIndex = Settings.GetSetting (SettingNames.SELECTION_MODE, 0);
+			}
+
+			return auto_scroll_button;
+		}
+
 	}
 }

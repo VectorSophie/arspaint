@@ -28,20 +28,15 @@ public sealed class DitheringEffect : BaseEffect
 	public override bool IsTileable
 		=> false;
 
-	private readonly IChromeService chrome;
 	private readonly IPaletteService palette;
-	private readonly IWorkspaceService workspace;
 	public DitheringEffect (IServiceProvider services)
 	{
-		chrome = services.GetService<IChromeService> ();
 		palette = services.GetService<IPaletteService> ();
-		workspace = services.GetService<IWorkspaceService> ();
-
 		EffectData = new DitheringData ();
 	}
 
-	public override Task<bool> LaunchConfiguration ()
-		=> chrome.LaunchSimpleEffectDialog (this, workspace);
+	public override Task<bool> LaunchConfiguration (ILivePreviewSession session)
+		=> session.LaunchSimpleEffectDialog ();
 
 	private sealed record DitheringSettings (
 		int ChangedPixelCount,
@@ -93,10 +88,7 @@ public sealed class DitheringEffect : BaseEffect
 						X: pixel.coordinates.X + c - diffusionMatrix.ColumnsToLeft,
 						Y: pixel.coordinates.Y + r);
 
-					if (thisItem.X < roi.Left || thisItem.X >= roi.Right)
-						continue;
-
-					if (thisItem.Y < roi.Top || thisItem.Y >= roi.Bottom)
+					if (!roi.Contains (thisItem))
 						continue;
 
 					int neighborIndex = (thisItem.Y * canvasSize.Width) + thisItem.X;

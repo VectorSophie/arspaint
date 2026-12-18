@@ -1,21 +1,21 @@
-// 
+//
 // FreeformShapeTool.cs
-//  
+//
 // Author:
 //       Jonathan Pobst <monkey@jpobst.com>
-// 
+//
 // Copyright (c) 2010 Jonathan Pobst
-// 
+//
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -54,15 +54,16 @@ public sealed class FreeformShapeTool : BaseBrushTool
 
 	protected override void OnBuildToolBar (Box tb)
 	{
-		base.OnBuildToolBar (tb);
-
-		tb.Append (Separator);
 		tb.Append (FillLabel);
 		tb.Append (FillDropDown);
+		tb.Append (Separator);
+		base.OnBuildToolBar (tb);
 
 		// TODO: This could be cleaner.
 		// This will only return an item on the first setup so we only add the handler once.
 		var dash_pattern_box = dash_p_box.SetupToolbar (tb);
+		BrushWidthLabel.Visible = BrushWidthSpinButton.Visible = StrokeShape;
+		dash_p_box.SetVisible (StrokeShape);
 
 		if (dash_pattern_box != null) {
 			dash_pattern_box.GetEntry ().SetText (Settings.GetSetting (SettingNames.FREEFORM_SHAPE_DASH_PATTERN, "-"));
@@ -71,6 +72,12 @@ public sealed class FreeformShapeTool : BaseBrushTool
 				dash_pattern = dash_pattern_box.GetActiveText ()!;
 			};
 		}
+	}
+
+	private void OnFillStyleChanged (object? sender, EventArgs e)
+	{
+		BrushWidthLabel.Visible = BrushWidthSpinButton.Visible = StrokeShape;
+		dash_p_box.SetVisible (StrokeShape);
 	}
 
 	protected override void OnMouseDown (Document document, ToolMouseEventArgs e)
@@ -213,13 +220,14 @@ public sealed class FreeformShapeTool : BaseBrushTool
 	private ToolBarDropDownButton FillDropDown {
 		get {
 			if (fill_button == null) {
-				fill_button = new ToolBarDropDownButton ();
+				fill_button = ToolBarDropDownButton.New ();
 
 				fill_button.AddItem (Translations.GetString ("Outline Shape"), Pinta.Resources.Icons.FillStyleOutline, 0);
 				fill_button.AddItem (Translations.GetString ("Fill Shape"), Pinta.Resources.Icons.FillStyleFill, 1);
 				fill_button.AddItem (Translations.GetString ("Fill and Outline Shape"), Pinta.Resources.Icons.FillStyleOutlineFill, 2);
 
 				fill_button.SelectedIndex = Settings.GetSetting (SettingNames.FREEFORM_SHAPE_FILL_TYPE, 0);
+				fill_button.SelectedItemChanged += OnFillStyleChanged;
 			}
 
 			return fill_button;

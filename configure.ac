@@ -1,5 +1,5 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([pinta], [3.1.2])
+AC_INIT([pinta], [3.2])
 AM_INIT_AUTOMAKE([tar-ustar foreign])
 
 AC_PROG_INSTALL
@@ -19,7 +19,7 @@ m4_ifndef([AX_COMPARE_VERSION],
 )
 
 # Check dotnet version
-DOTNET_MINIMUM_VERSION=8.0
+DOTNET_MINIMUM_VERSION=10.0
 DOTNET_VERSION=$($DOTNET --version)
 AX_COMPARE_VERSION([$DOTNET_VERSION], [ge], [$DOTNET_MINIMUM_VERSION],
     AC_MSG_NOTICE([Found dotnet $DOTNET_VERSION]),
@@ -41,13 +41,13 @@ AC_SUBST(GETTEXT_PACKAGE)
 AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE, "$GETTEXT_PACKAGE")
 
 # Note: also need to update installer/macos/Info.plist when adding a language.
-ALL_LINGUAS="af ar ast az be bg bn br bs ca cs da de dv el en_AU en_CA en_GB eo es et eu fa fi fil fo fr ga gl he hi hr hu hy id ie it ja ka kab kn ko kw la lt lv ms my nb nl nn oc pl pt pt_BR ro ru si sk sl sq sr sv ta th tr uk ur vi zh_CN zh_HK zh_TW"
+ALL_LINGUAS="af ar ast az be bg bn br bs ca cs da de dv el en_AU en_CA en_GB eo es et eu fa fi fil fo fr ga gl he hi hr hu hy id ie it ja ka kab kk kn ko kw la lt lv ms my nb nl nn oc pl pt pt_BR ro ru si sk sl sq sr sv ta th tr tt uk ur vi zh_CN zh_HK zh_TW"
 AM_GLIB_GNU_GETTEXT
 
 pintalocaledir='${prefix}/${DATADIRNAME}/locale'
 AC_SUBST(pintalocaledir)
 
-PKG_CHECK_MODULES([ADW_1], [libadwaita-1 >= 1.7])
+PKG_CHECK_MODULES([ADW_1], [libadwaita-1 >= 1.8])
 PKG_CHECK_MODULES([GTK], [gtk4 >= 4.18])
 
 AC_CONFIG_FILES([

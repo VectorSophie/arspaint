@@ -42,10 +42,14 @@ internal sealed class MainClass
 			MacInterop.Environment.Init ();
 		}
 
-		string locale_dir = Path.Combine (SystemManager.GetDataRootDirectory (), "locale");
+		// Note we use a temporary settings manager here to avoid constructing
+		// the global PintaCore (and initializing GTK etc) before the translation setup occurs.
+		string langPref = new SettingsManager ().GetSetting (SettingNames.LANGUAGE, SettingDefaults.LANGUAGE);
+
+		string localeDir = Path.Combine (SystemManager.GetDataRootDirectory (), "locale");
 
 		try {
-			Translations.Init ("pinta", locale_dir);
+			Translations.Init (localeDir, langPref);
 		} catch (Exception ex) {
 			Console.WriteLine (ex);
 		}
@@ -78,7 +82,7 @@ internal sealed class MainClass
 				parseResult.GetValue (threads_option),
 				parseResult.GetValue (files_arg) ?? [],
 				parseResult.GetValue (debug_option),
-				locale_dir);
+				localeDir);
 		});
 
 		return root_command.Parse (args).Invoke ();
@@ -148,9 +152,24 @@ internal sealed class MainClass
 			}
 		} else {
 			// Create a blank document
+			int width = PintaCore.Settings.GetSetting<int> (SettingNames.STARTUP_IMAGE_WIDTH, 800);
+			int height = PintaCore.Settings.GetSetting<int> (SettingNames.STARTUP_IMAGE_HEIGHT, 600);
+			BackgroundType background = (BackgroundType) PintaCore.Settings.GetSetting<int> (
+				SettingNames.STARTUP_IMAGE_BACKGROUND,
+				(int) BackgroundType.White);
+
+			Cairo.Color backgroundColor = background switch {
+				BackgroundType.Transparent => Cairo.Color.Transparent,
+				// "Custom" in the Preferences dialog: use the color chosen there.
+				BackgroundType.SecondaryColor => Cairo.Color.FromHex (PintaCore.Settings.GetSetting (
+					SettingNames.STARTUP_IMAGE_BACKGROUND_COLOR,
+					Cairo.Color.Black.ToHex ())) ?? Cairo.Color.Black,
+				_ => Cairo.Color.White,
+			};
+
 			PintaCore.Workspace.NewDocument (
-				new Core.Size (800, 600),
-				new Cairo.Color (1, 1, 1));
+				new Core.Size (width, height),
+				backgroundColor);
 		}
 	}
 

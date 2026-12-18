@@ -26,16 +26,20 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Pinta.Core;
 
 namespace Pinta.Gui.Widgets;
 
-public sealed class PintaCanvas : Gtk.Picture
+[GObject.Subclass<Gtk.Picture>]
+internal sealed partial class PintaCanvas
 {
-	private readonly CanvasRenderer cr;
-	private readonly Document document;
-	private readonly ICanvasGridService canvas_grid;
+	private CanvasRenderer cr = null!; // NRT - set by factory method
+	private Document document = null!;
+	private ICanvasGridService canvas_grid = null!;
+	private IToolService tools = null!;
+	private ISettingsService settings = null!;
 
 	private uint queued_update_id = 0;
 
@@ -46,38 +50,47 @@ public sealed class PintaCanvas : Gtk.Picture
 	private RectangleI? modified_area;
 
 	private Gsk.Path? selection_path;
-	private readonly uint selection_animation_timer_id;
+	private uint selection_animation_timer_id;
 	private float selection_animation_dash_offset;
 
-	private readonly ToolManager tools;
-
-	public PintaCanvas (
-		ToolManager tools,
-		Document document,
-		ICanvasGridService canvasGrid)
+	[MemberNotNull (nameof (cr))]
+	partial void Initialize ()
 	{
-		this.tools = tools;
-		canvas_grid = canvasGrid;
-		this.document = document;
-
 		cr = new (
 			PintaCore.LivePreview,
 			PintaCore.Workspace,
 			enableLivePreview: true,
 			enableBackgroundPattern: false);
 
-		document.Workspace.ViewSizeChanged += OnViewSizeChanged;
-		document.Workspace.CanvasInvalidated += OnCanvasInvalidated;
-		document.SelectionChanged += (_, _) => QueueSelectionUpdate ();
-
-		// Timer for selection outline animation
-		selection_animation_timer_id = GLib.Functions.TimeoutAdd (GLib.Constants.PRIORITY_DEFAULT, 80, SelectionAnimationTick);
-
 		// If there is additional space available, keep the image centered and prevent stretching.
 		Hexpand = false;
 		Halign = Gtk.Align.Center;
 		Vexpand = false;
 		Valign = Gtk.Align.Center;
+	}
+
+	/// <summary>
+	/// NOTE: must call Configure() for dependency injection.
+	/// </summary>
+	public static new PintaCanvas New ()
+	{
+		PintaCanvas canvas = NewWithProperties ([]);
+		return canvas;
+	}
+
+	internal void Configure (IToolService tools, Document document, ICanvasGridService canvasGrid, ISettingsService settings)
+	{
+		this.tools = tools;
+		canvas_grid = canvasGrid;
+		this.document = document;
+		this.settings = settings;
+
+		document.Workspace.ViewSizeChanged += OnViewSizeChanged;
+		document.Workspace.CanvasInvalidated += OnCanvasInvalidated;
+		document.SelectionChanged += (_, _) => QueueSelectionUpdate ();
+		settings.SettingChanged += OnSettingChanged;
+
+		UpdateSelectionAnimation ();
 	}
 
 	/// <summary>
@@ -163,41 +176,15 @@ public sealed class PintaCanvas : Gtk.Picture
 		QueueDraw ();
 	}
 
-	private static Gdk.Texture CreateTextureFromSurface (
-		Cairo.ImageSurface surface,
-		Gdk.Texture? updateTexture = null,
-		Cairo.Region? updateRegion = null)
-	{
-		// TODO - can we avoid copying the full image into GLib.Bytes on each update?
-		GLib.Bytes bytes = GLib.Bytes.New (surface.GetData ());
-		Gdk.MemoryTextureBuilder builder = new () {
-			Bytes = bytes,
-			Stride = (ulong) surface.Stride,
-			Width = surface.Width,
-			Height = surface.Height,
-			Format = Gdk.MemoryFormat.B8g8r8a8Premultiplied,
-			UpdateTexture = updateTexture,
-			UpdateRegion = updateRegion ?? CairoExtensions.CreateRegion (RectangleI.Zero)
-		};
-
-		return builder.Build ();
-	}
-
 	private static Gdk.Texture CreateTransparentPatternTexture () =>
-		CreateTextureFromSurface (CairoExtensions.CreateTransparentBackgroundSurface (size: 16));
+		CairoExtensions.CreateTransparentBackgroundSurface (size: 16).ToTexture ();
 
 	/// <summary>
-	/// Draw the transparent checkboard background by tiling a small pattern.
+	/// Draw the transparent checkerboard background by tiling a small pattern.
 	/// </summary>
 	private void DrawTransparentBackground (Gtk.Snapshot snapshot, Graphene.Rect canvasViewBounds)
 	{
-		snapshot.PushRepeat (canvasViewBounds, childBounds: null);
-
-		Graphene.Rect patternBounds = Graphene.Rect.Alloc ();
-		patternBounds.Init (0, 0, transparent_pattern_texture.Width, transparent_pattern_texture.Height);
-		snapshot.AppendTexture (transparent_pattern_texture, patternBounds);
-
-		snapshot.Pop ();
+		snapshot.AppendRepeatingTexture (transparent_pattern_texture, canvasViewBounds);
 	}
 
 	private void DrawCanvasTexture (Gtk.Snapshot snapshot, RectangleI? modifiedArea, Graphene.Rect canvasViewBounds)
@@ -227,7 +214,7 @@ public sealed class PintaCanvas : Gtk.Picture
 			Cairo.Region? updateRegion = (updateTexture is not null)
 				? CairoExtensions.CreateRegion (modifiedArea.Value)
 				: null;
-			canvas_texture = CreateTextureFromSurface (canvas_surface, updateTexture, updateRegion);
+			canvas_texture = canvas_surface.ToTexture (updateTexture, updateRegion);
 		}
 
 		if (canvas_texture is null)
@@ -393,27 +380,32 @@ public sealed class PintaCanvas : Gtk.Picture
 	private Gsk.Path BuildCanvasAxonometricGridPath ()
 	{
 		int axonometricWidth = canvas_grid.AxonometricWidth;
+		double angleRadians = canvas_grid.AxonometricAngle.ToRadians ().Radians;
+		double tanAngle = Math.Tan (angleRadians);
 		int imageHeight = document.ImageSize.Height;
 		int imageWidth = document.ImageSize.Width;
 
 		Gsk.PathBuilder pathBuilder = Gsk.PathBuilder.New ();
 
-		// Adds ascending diagonal lines.
-		// '2 * axonometricWidth' ensures the vertical lines will align correctly.
-		for (int i = 0; i < imageWidth + imageHeight; i += 2 * axonometricWidth) {
-			pathBuilder.MoveTo (0, i);
-			pathBuilder.LineTo (i, 0);
+		// Ascending diagonal lines
+		double verticalSpacing = 2 * axonometricWidth * tanAngle;
+		double maxStartY = imageWidth * tanAngle + imageHeight;
+		for (double s = 0; s < maxStartY; s += verticalSpacing) {
+			float xEnd = (float) (s / tanAngle);
+			pathBuilder.MoveTo (0, (float) s);
+			pathBuilder.LineTo (xEnd, 0);
 		}
 
-		// Adds descending diagonal lines.
-		// The 'imageHeight % (2 * axonometricWidth)' adjustment is used to ensure our lines will align
-		// to the top [0, 0] instead of the bottom [0, imageHeight]
-		for (int i = -imageHeight + imageHeight % (2 * axonometricWidth); i < imageWidth; i += 2 * axonometricWidth) {
-			pathBuilder.MoveTo (i, 0);
-			pathBuilder.LineTo (i + imageHeight, imageHeight);
+		// Descending diagonal lines
+		int horizontalSpacing = 2 * axonometricWidth;
+		double horizontalExtent = imageHeight / tanAngle;
+		double startX = -Math.Ceiling (horizontalExtent / horizontalSpacing) * horizontalSpacing;
+		for (double x = startX; x < imageWidth; x += horizontalSpacing) {
+			pathBuilder.MoveTo ((float) x, 0);
+			pathBuilder.LineTo ((float) (x + imageHeight / tanAngle), imageHeight);
 		}
 
-		// Add vertical lines.
+		// Vertical lines.
 		for (int i = 0; i < imageWidth; i += axonometricWidth) {
 			pathBuilder.MoveTo (i, 0);
 			pathBuilder.LineTo (i, imageHeight);
@@ -428,6 +420,12 @@ public sealed class PintaCanvas : Gtk.Picture
 	private bool ShouldShowCanvasAxonometricGrid ()
 	{
 		if (!canvas_grid.ShowAxonometricGrid)
+			return false;
+
+		if (canvas_grid.AxonometricAngle.Degrees <= 0)
+			return false;
+
+		if (canvas_grid.AxonometricAngle.Degrees >= 90)
 			return false;
 
 		const int MIN_GRID_LINE_DISTANCE = 5;
@@ -460,6 +458,29 @@ public sealed class PintaCanvas : Gtk.Picture
 
 		QueueSelectionUpdate (onlyDisplaySettings: true);
 		return true;
+	}
+
+	private void OnSettingChanged (object? sender, SettingChangedEventArgs e)
+	{
+		if (e.Key != SettingNames.CANVAS_SELECTION_ANIMATED)
+			return;
+
+		UpdateSelectionAnimation ();
+	}
+
+	/// <summary>
+	/// Enable or disable the selection outline animation callback based on the user's preference.
+	/// </summary>
+	private void UpdateSelectionAnimation ()
+	{
+		bool enable = settings.GetSetting (SettingNames.CANVAS_SELECTION_ANIMATED, SettingDefaults.CANVAS_SELECTION_ANIMATED);
+
+		if (enable && selection_animation_timer_id == 0) {
+			selection_animation_timer_id = GLib.Functions.TimeoutAdd (GLib.Constants.PRIORITY_DEFAULT, 80, SelectionAnimationTick);
+		} else if (!enable && selection_animation_timer_id > 0) {
+			GLib.Source.Remove (selection_animation_timer_id);
+			selection_animation_timer_id = 0;
+		}
 	}
 	#endregion
 

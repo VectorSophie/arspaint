@@ -1,5 +1,7 @@
 xdg/com.github.PintaProject.Pinta.desktop.in
 xdg/com.github.PintaProject.Pinta.metainfo.xml.in
+[type: gettext/glade]./Pinta.Gui.Addins/AddinInfoView.ui
+[type: gettext/glade]./Pinta/Dialogs/PreferencesDialog.ui
 Pinta.Core/Actions/AddinActions.cs
 Pinta.Core/Actions/AdjustmentsActions.cs
 Pinta.Core/Actions/AppActions.cs
@@ -51,6 +53,7 @@ Pinta.Core/Classes/BaseTool.cs
 Pinta.Core/Classes/BitMask.cs
 Pinta.Core/Classes/BrushStrokeArgs.cs
 Pinta.Core/Classes/CenterOffset.cs
+Pinta.Core/Classes/ClipboardImageMetadata.cs
 Pinta.Core/Classes/Color/ColorBgra.Blending.cs
 Pinta.Core/Classes/Color/ColorBgra.Channels.cs
 Pinta.Core/Classes/Color/ColorBgra.Comparison.cs
@@ -70,6 +73,7 @@ Pinta.Core/Classes/Fraction.cs
 Pinta.Core/Classes/HsvColor.cs
 Pinta.Core/Classes/IColor.cs
 Pinta.Core/Classes/IExtension.cs
+Pinta.Core/Classes/ILivePreviewSession.cs
 Pinta.Core/Classes/IToolHandle.cs
 Pinta.Core/Classes/Layer.cs
 Pinta.Core/Classes/LayerProperties.cs
@@ -77,6 +81,7 @@ Pinta.Core/Classes/Matrix3x2D.cs
 Pinta.Core/Classes/NumberRange.cs
 Pinta.Core/Classes/ObservableObject.cs
 Pinta.Core/Classes/Palette.cs
+Pinta.Core/Classes/PintaLocalizer.cs
 Pinta.Core/Classes/PixelOffset.cs
 Pinta.Core/Classes/Point.cs
 Pinta.Core/Classes/RandomSeed.cs
@@ -91,6 +96,8 @@ Pinta.Core/Classes/Scanline.cs
 Pinta.Core/Classes/SelectionModeHandler.cs
 Pinta.Core/Classes/SplineInterpolator.cs
 Pinta.Core/Classes/SurfaceDiff.cs
+Pinta.Core/Classes/ToolOption/IntegerOption.cs
+Pinta.Core/Classes/ToolOption/ToolOption.cs
 Pinta.Core/Classes/Translations.cs
 Pinta.Core/Classes/UserLayer.cs
 Pinta.Core/Delegates/AsyncEventHandler.cs
@@ -147,13 +154,13 @@ Pinta.Core/Extensions/Gtk/GtkExtensions.External.cs
 Pinta.Core/Extensions/Gtk/GtkExtensions.Interaction.cs
 Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs
 Pinta.Core/Extensions/Gtk/GtkExtensions.cs
+Pinta.Core/Extensions/IntlExtensions.cs
 Pinta.Core/Extensions/NativeImportResolver.cs
 Pinta.Core/Extensions/OtherExtensions.cs
 Pinta.Core/Extensions/PaletteHelper.cs
 Pinta.Core/Extensions/PangoExtensions.cs
 Pinta.Core/Extensions/Tiling.cs
 Pinta.Core/Extensions/ToolBarComboBox.cs
-Pinta.Core/Extensions/ToolBoxButton.cs
 Pinta.Core/FriendAssemblies.cs
 Pinta.Core/HistoryItems/AddLayerHistoryItem.cs
 Pinta.Core/HistoryItems/BaseHistoryItem.cs
@@ -219,6 +226,7 @@ Pinta.Effects/Adjustments/InvertColorsEffect.cs
 Pinta.Effects/Adjustments/LevelsEffect.cs
 Pinta.Effects/Adjustments/PosterizeEffect.cs
 Pinta.Effects/Adjustments/SepiaEffect.cs
+Pinta.Effects/Algorithms/BrightnessContrastPixelOp.cs
 Pinta.Effects/Algorithms/LocalHistogram.cs
 Pinta.Effects/Algorithms/Warp.cs
 Pinta.Effects/Classes/EdgeBehavior.cs
@@ -266,7 +274,6 @@ Pinta.Effects/Effects/VignetteEffect.cs
 Pinta.Effects/Effects/VoronoiDiagramEffect.cs
 Pinta.Effects/Effects/ZoomBlurEffect.cs
 Pinta.Effects/FriendAssemblies.cs
-Pinta.Effects/Utilities/EffectHelper.cs
 Pinta.Effects/Utilities/GradientExtensions.cs
 Pinta.Effects/Utilities/GradientHelper.cs
 Pinta.Effects/Utilities/PaletteHelper.cs
@@ -279,7 +286,6 @@ Pinta.Gui.Addins/InstallDialog.cs
 Pinta.Gui.Addins/StatusProgressBar.cs
 Pinta.Gui.Addins/Utilities.cs
 Pinta.Gui.Widgets/Dialogs/MemberReflector.cs
-Pinta.Gui.Widgets/Dialogs/PintaLocalizer.cs
 Pinta.Gui.Widgets/Dialogs/ReflectionHelper.cs
 Pinta.Gui.Widgets/Dialogs/SimpleEffectDialog.cs
 Pinta.Gui.Widgets/Widgets/AnglePickerGraphic.cs
@@ -312,6 +318,7 @@ Pinta.Resources/Styles.cs
 Pinta.Tools/Brushes/CircleBrush.cs
 Pinta.Tools/Brushes/GridBrush.cs
 Pinta.Tools/Brushes/PlainBrush.cs
+Pinta.Tools/Brushes/SlashBrush.cs
 Pinta.Tools/Brushes/SplatterBrush.cs
 Pinta.Tools/Brushes/SquaresBrush.cs
 Pinta.Tools/CoreToolsExtension.cs
@@ -330,6 +337,7 @@ Pinta.Tools/Editable/Shapes/LineCurveSeriesEngine.cs
 Pinta.Tools/Editable/Shapes/OrganizedPointCollection.cs
 Pinta.Tools/Editable/Shapes/RoundedLineEngine.cs
 Pinta.Tools/Editable/Shapes/ShapeEngineCollection.cs
+Pinta.Tools/Handles/BrushHandle.cs
 Pinta.Tools/Handles/LineHandle.cs
 Pinta.Tools/Handles/MoveHandle.cs
 Pinta.Tools/Handles/RectangleHandle.cs
@@ -363,6 +371,7 @@ Pinta.Tools/Tools/RoundedRectangleTool.cs
 Pinta.Tools/Tools/SelectTool.cs
 Pinta.Tools/Tools/ShapeTool.cs
 Pinta.Tools/Tools/TextTool.cs
+Pinta.Tools/Tools/ToolOptionWidgetService.cs
 Pinta.Tools/Tools/ZoomTool.cs
 Pinta/ActionHandlers.cs
 Pinta/Actions/Addins/AddinManagerAction.cs
@@ -370,10 +379,9 @@ Pinta/Actions/Edit/OffsetSelectionAction.cs
 Pinta/Actions/Edit/PasteAction.cs
 Pinta/Actions/Edit/PasteIntoNewImageAction.cs
 Pinta/Actions/Edit/PasteIntoNewLayerAction.cs
+Pinta/Actions/Edit/PreferencesDialogAction.cs
 Pinta/Actions/Edit/ResizePaletteAction.cs
 Pinta/Actions/File/CloseDocumentAction.cs
-Pinta/Actions/File/DBus/RequestsPortal.cs
-Pinta/Actions/File/DBus/ScreenshotPortal.cs
 Pinta/Actions/File/ExitAction.cs
 Pinta/Actions/File/ModifyCompressionAction.cs
 Pinta/Actions/File/NewDocumentAction.cs
@@ -384,6 +392,7 @@ Pinta/Actions/File/SaveDocumentAction.cs
 Pinta/Actions/File/SaveDocumentAsAction.cs
 Pinta/Actions/File/SaveDocumentImplementationAction.cs
 Pinta/Actions/Help/AboutDialogAction.cs
+Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs
 Pinta/Actions/IActionHandler.cs
 Pinta/Actions/Image/ResizeCanvasAction.cs
 Pinta/Actions/Image/ResizeImageAction.cs
@@ -392,7 +401,6 @@ Pinta/Actions/Layers/RotateZoomLayerAction.cs
 Pinta/Actions/View/ColorSchemeChangedAction.cs
 Pinta/Actions/View/EditCanvasGridAction.cs
 Pinta/Actions/View/ImageTabsToggledAction.cs
-Pinta/Actions/View/MenuBarToggledAction.cs
 Pinta/Actions/View/StatusBarToggledAction.cs
 Pinta/Actions/View/ToolBarToggledAction.cs
 Pinta/Actions/View/ToolBoxToggledAction.cs
@@ -406,6 +414,7 @@ Pinta/Dialogs/JpegCompressionDialog.cs
 Pinta/Dialogs/LayerPropertiesDialog.cs
 Pinta/Dialogs/NewImageDialog.cs
 Pinta/Dialogs/OffsetSelectionDialog.cs
+Pinta/Dialogs/PreferencesDialog.cs
 Pinta/Dialogs/ProgressDialog.cs
 Pinta/Dialogs/ResizeCanvasDialog.cs
 Pinta/Dialogs/ResizeImageDialog.cs

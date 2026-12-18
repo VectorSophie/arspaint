@@ -36,19 +36,27 @@ public sealed class ColorPickerTool : BaseTool
 {
 	private readonly IPaletteService palette;
 	private readonly IToolService tools;
+	private readonly IWorkspaceService workspace;
 
 	private MouseButton button_down;
 
 	public ColorPickerTool (IServiceProvider services) : base (services)
 	{
+		workspace = services.GetService<IWorkspaceService> ();
 		palette = services.GetService<IPaletteService> ();
 		tools = services.GetService<IToolService> ();
+
+		// Update cursor on zoom
+		workspace.ViewSizeChanged += (_, _) => {
+			if (IsActiveTool ()) {
+				SetCursor (DefaultCursor);
+			}
+		};
 	}
 
 	public override string Name => Translations.GetString ("Color Picker");
 	public override string Icon => Pinta.Resources.Icons.ToolColorPicker;
 	public override string StatusBarText => Translations.GetString ("Left click to set primary color.\nRight click to set secondary color.");
-	public override bool CursorChangesOnZoom => true;
 	public override Gdk.Key ShortcutKey => new (Gdk.Constants.KEY_K);
 	public override int Priority => 33;
 	private int SampleSize => SampleSizeDropDown.SelectedItem.GetTagOrDefault (1);
@@ -56,9 +64,11 @@ public sealed class ColorPickerTool : BaseTool
 
 	public override Gdk.Cursor DefaultCursor {
 		get {
+			double scale = workspace.GetScale ();
 			Gdk.Texture icon = GdkExtensions.CreateIconWithShape (
 				"Cursor.ColorPicker.png",
 				CursorShape.Rectangle,
+				scale,
 				SampleSize,
 				7,
 				27,
@@ -201,7 +211,7 @@ public sealed class ColorPickerTool : BaseTool
 	private ToolBarDropDownButton ToolSelectionDropDown {
 		get {
 			if (tool_select is null) {
-				tool_select = new ToolBarDropDownButton (true);
+				tool_select = ToolBarDropDownButton.New (true);
 
 				tool_select.AddItem (Translations.GetString ("Do not switch tool"), Pinta.Resources.Icons.ToolColorPicker, 0);
 				tool_select.AddItem (Translations.GetString ("Switch to previous tool"), Pinta.Resources.Icons.ToolColorPickerPreviousTool, 1);
@@ -217,7 +227,7 @@ public sealed class ColorPickerTool : BaseTool
 	private ToolBarDropDownButton SampleSizeDropDown {
 		get {
 			if (sample_size is null) {
-				sample_size = new ToolBarDropDownButton (true);
+				sample_size = ToolBarDropDownButton.New (true);
 
 				// Change the cursor when the SampleSize is changed.
 				sample_size.SelectedItemChanged += (sender, e) => SetCursor (DefaultCursor);
@@ -238,7 +248,7 @@ public sealed class ColorPickerTool : BaseTool
 	private ToolBarDropDownButton SampleTypeDropDown {
 		get {
 			if (sample_type is null) {
-				sample_type = new ToolBarDropDownButton (true);
+				sample_type = ToolBarDropDownButton.New (true);
 
 				sample_type.AddItem (Translations.GetString ("Layer"), Pinta.Resources.Icons.LayerMergeDown, true);
 				sample_type.AddItem (Translations.GetString ("Image"), Pinta.Resources.Icons.ResizeCanvasBase, false);

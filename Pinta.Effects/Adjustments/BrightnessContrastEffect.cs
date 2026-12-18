@@ -8,163 +8,83 @@
 /////////////////////////////////////////////////////////////////////////////////
 
 using System;
-using System.Threading.Tasks;
 using Cairo;
 using Pinta.Core;
 
 namespace Pinta.Effects;
 
-public sealed class BrightnessContrastEffect : BaseEffect
+public sealed class BrightnessContrastEffect : ConfigurableEffect
 {
-	private int multiply;
-	private int divide;
-	private byte[]? rgb_table;
-	private bool table_calculated;
+	const int DEFAULT_BRIGHTNESS = 0;
+	const int DEFAULT_CONTRAST = 0;
 
-	public sealed override bool IsTileable => true;
+	// If effect data changed, we recalculate rgb table
+	private sealed record CachedOp ( // Why a record? Swaps are atomic
+		int brightness,
+		int contrast,
+		BrightnessContrastPixelOp pixelOp);
 
-	public override string Icon => Resources.Icons.AdjustmentsBrightnessContrast;
+	private CachedOp cached_op = new (
+		DEFAULT_BRIGHTNESS,
+		DEFAULT_CONTRAST,
+		new (DEFAULT_BRIGHTNESS, DEFAULT_CONTRAST));
 
-	public override string Name => Translations.GetString ("Brightness / Contrast");
+	public sealed override bool IsTileable
+		=> true;
 
-	public override bool IsConfigurable => true;
+	public override string Icon
+		=> Resources.Icons.AdjustmentsBrightnessContrast;
 
-	public override string AdjustmentMenuKey => "B";
+	public override string Name
+		=> Translations.GetString ("Brightness / Contrast");
 
-	public BrightnessContrastData Data => (BrightnessContrastData) EffectData!;  // NRT - Set in constructor
+	public override string AdjustmentMenuKey
+		=> "B";
 
-	private readonly IChromeService chrome;
-	private readonly IWorkspaceService workspace;
-	public BrightnessContrastEffect (IServiceProvider services)
+	public BrightnessContrastData Data
+		=> (BrightnessContrastData) EffectData!;  // NRT - Set in constructor
+
+	public BrightnessContrastEffect (IServiceProvider _)
 	{
-		chrome = services.GetService<IChromeService> ();
-		workspace = services.GetService<IWorkspaceService> ();
 		EffectData = new BrightnessContrastData ();
-		EffectData.PropertyChanged += HandleEffectDataPropertyChanged;
 	}
 
-	/// <summary>
-	/// If any of the effect data was changed, we need to recalculate the rgb table before rendering
-	/// </summary>
-	void HandleEffectDataPropertyChanged (object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-	{
-		table_calculated = false;
-	}
-
-	public override Task<bool> LaunchConfiguration ()
-		=> chrome.LaunchSimpleEffectDialog (this, workspace);
-
-	private readonly record struct BrightnessContrastSettings (
-		Size canvasSize,
-		bool divideIsZero);
-	private BrightnessContrastSettings CreateSettings (ImageSurface destination)
-	{
-		return new (
-			canvasSize: destination.GetSize (),
-			divideIsZero: divide == 0);
-	}
+	private readonly record struct BrightnessContrastSettings (BrightnessContrastPixelOp PreRender, Size CanvasSize);
+	private static BrightnessContrastSettings CreateSettings (ImageSurface destination, BrightnessContrastPixelOp pixelOp)
+		=> new (
+			PreRender: pixelOp,
+			CanvasSize: destination.GetSize ());
 
 	protected override void Render (ImageSurface source, ImageSurface destination, RectangleI roi)
 	{
-		if (!table_calculated)
-			Calculate ();
+		BrightnessContrastData data = Data;
 
-		BrightnessContrastSettings settings = CreateSettings (destination);
-
-		ReadOnlySpan<ColorBgra> src_data = source.GetReadOnlyPixelData ();
-		Span<ColorBgra> dst_data = destination.GetPixelData ();
-
-		foreach (var pixel in Tiling.GeneratePixelOffsets (roi, settings.canvasSize))
-			dst_data[pixel.memoryOffset] = GetPixelColor (settings, src_data[pixel.memoryOffset]);
-	}
-
-	private ColorBgra GetPixelColor (in BrightnessContrastSettings settings, in ColorBgra originalColor)
-	{
-		int intensity = originalColor.GetIntensityByte ();
-		if (settings.divideIsZero) {
-			uint c = rgb_table![intensity]; // NRT - Set in Calculate
-			return ColorBgra.FromUInt32 ((originalColor.BGRA & 0xff000000) | c | (c << 8) | (c << 16));
-		} else {
-			int shiftIndex = intensity * 256;
-			return ColorBgra.FromBgra (
-				b: rgb_table![shiftIndex + originalColor.B],
-				g: rgb_table![shiftIndex + originalColor.G],
-				r: rgb_table![shiftIndex + originalColor.R],
-				a: originalColor.A);
-		}
-	}
-
-	private void Calculate ()
-	{
-		if (Data.Contrast < 0) {
-			multiply = Data.Contrast + 100;
-			divide = 100;
-		} else if (Data.Contrast > 0) {
-			multiply = 100;
-			divide = 100 - Data.Contrast;
-		} else {
-			multiply = 1;
-			divide = 1;
+		if (data.Brightness != cached_op.brightness || data.Contrast != cached_op.contrast) {
+			cached_op = new (
+				data.Brightness,
+				data.Contrast,
+				new BrightnessContrastPixelOp (data.Brightness, data.Contrast));
 		}
 
-		rgb_table ??= new byte[65536];
+		BrightnessContrastSettings settings = CreateSettings (destination, cached_op.pixelOp);
 
-		if (divide == 0) {
-			for (int intensity = 0; intensity < 256; intensity++) {
-				if (intensity + Data.Brightness < 128)
-					rgb_table[intensity] = 0;
-				else
-					rgb_table[intensity] = 255;
-			}
-		} else if (divide == 100) {
-			for (int intensity = 0; intensity < 256; intensity++) {
-				int shift = (intensity - 127) * multiply / divide + 127 - intensity + Data.Brightness;
+		ReadOnlySpan<ColorBgra> sourceData = source.GetReadOnlyPixelData ();
+		Span<ColorBgra> destinationData = destination.GetPixelData ();
 
-				for (int col = 0; col < 256; ++col) {
-					int index = (intensity * 256) + col;
-					rgb_table[index] = Utility.ClampToByte (col + shift);
-				}
-			}
-		} else {
-			for (int intensity = 0; intensity < 256; ++intensity) {
-				int shift = (intensity - 127 + Data.Brightness) * multiply / divide + 127 - intensity;
-
-				for (int col = 0; col < 256; ++col) {
-					int index = (intensity * 256) + col;
-					rgb_table[index] = Utility.ClampToByte (col + shift);
-				}
-			}
-		}
-
-		table_calculated = true;
+		foreach (var pixel in Tiling.GeneratePixelOffsets (roi, settings.CanvasSize))
+			destinationData[pixel.memoryOffset] = settings.PreRender.Apply (sourceData[pixel.memoryOffset]);
 	}
 
 	public sealed class BrightnessContrastData : EffectData
 	{
-		private int brightness = 0;
-		private int contrast = 0;
-
 		[Caption ("Brightness")]
-		public int Brightness {
-			get => brightness;
-			set {
-				if (value == brightness) return;
-				brightness = value;
-				FirePropertyChanged (nameof (Brightness));
-			}
-		}
+		public int Brightness { get; set; } = DEFAULT_BRIGHTNESS;
 
 		[Caption ("Contrast")]
-		public int Contrast {
-			get => contrast;
-			set {
-				if (value == contrast) return;
-				contrast = value;
-				FirePropertyChanged (nameof (Contrast));
-			}
-		}
+		public int Contrast { get; set; } = DEFAULT_CONTRAST;
 
 		[Skip]
-		public override bool IsDefault => Brightness == 0 && Contrast == 0;
+		public override bool IsDefault
+			=> Brightness == DEFAULT_BRIGHTNESS && Contrast == DEFAULT_CONTRAST;
 	}
 }

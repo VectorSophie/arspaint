@@ -66,13 +66,9 @@ partial class GtkExtensions
 		BoxStyle style,
 		ReadOnlySpan<Gtk.Widget> children) // TODO: Add 'params' keyword when updated to C#13
 	{
-		Gtk.Box stack = new ();
-
-		// --- Mandatory
-		stack.SetOrientation (style.Orientation);
+		Gtk.Box stack = Gtk.Box.New (style.Orientation, style.Spacing ?? 0);
 
 		// --- Optional
-		if (style.Spacing.HasValue) stack.Spacing = style.Spacing.Value;
 		if (style.CssClass is not null) stack.AddCssClass (style.CssClass);
 
 		stack.AppendMultiple (children);
@@ -93,8 +89,7 @@ partial class GtkExtensions
 	/// </summary>
 	public static Gtk.Box CreateToolBar ()
 	{
-		Gtk.Box toolbar = new () { Spacing = 0 };
-		toolbar.SetOrientation (Gtk.Orientation.Horizontal);
+		Gtk.Box toolbar = Gtk.Box.New (Gtk.Orientation.Horizontal, spacing: 0);
 		toolbar.AddCssClass (AdwaitaStyles.Toolbar);
 		return toolbar;
 	}
@@ -123,16 +118,15 @@ partial class GtkExtensions
 			_ => $"{baseTooltip}\n{shortcuts_label}:\n" + string.Join ('\n', action.Shortcuts.Select (s => $"- {ReadableAcceleratorLabel (s)}")),
 		};
 
-		Gtk.Button button = new () {
-			ActionName = action.FullName,
-			TooltipText = fullTooltip,
-		};
+		Gtk.Button button = Gtk.Button.New ();
+		button.ActionName = action.FullName;
+		button.TooltipText = fullTooltip;
 
 		if (action.IsImportant && !force_icon_only) {
-			button.Child = new Adw.ButtonContent () {
-				IconName = action.IconName,
-				Label = label
-			};
+			Adw.ButtonContent buttonContent = Adw.ButtonContent.New ();
+			buttonContent.IconName = action.IconName;
+			buttonContent.Label = label;
+			button.Child = buttonContent;
 		} else {
 			button.Label = label;
 			button.IconName = action.IconName;
@@ -148,7 +142,7 @@ partial class GtkExtensions
 
 	public static Gtk.Separator CreateToolBarSeparator ()
 	{
-		Gtk.Separator sep = new ();
+		Gtk.Separator sep = Gtk.Separator.New (Gtk.Orientation.Horizontal);
 		sep.AddCssClass (AdwaitaStyles.Spacer);
 		return sep;
 	}
@@ -169,6 +163,22 @@ partial class GtkExtensions
 			PintaCore.Workspace.ActiveWorkspace.GrabFocusToCanvas ();
 		};
 		return spin;
+	}
+
+	/// <summary>
+	/// Creates a Gtk.MenuButton with the popover configured to show regular nested
+	/// menus rather than sliding menus.
+	/// </summary>
+	public static Gtk.MenuButton CreateMenuButton (Gio.MenuModel model, string iconName, string? tooltip = null)
+	{
+		Gtk.PopoverMenu popover = Gtk.PopoverMenu.NewFromModelFull (model, Gtk.PopoverMenuFlags.Nested);
+
+		Gtk.MenuButton menu = Gtk.MenuButton.New ();
+		menu.Popover = popover;
+		menu.IconName = iconName;
+		menu.TooltipText = tooltip;
+
+		return menu;
 	}
 
 	public static Gtk.Scale CreateToolBarSlider (
@@ -235,6 +245,22 @@ partial class GtkExtensions
 			throw new InvalidOperationException ("Combobox does not have an entry");
 
 		return (Gtk.Entry) box.Child!;
+	}
+
+	/// <summary>
+	/// Helper function to return whether the text field of a Gtk.Entry has focus (i.e. is
+	/// currently being edited). Gtk.Entry.HasFocus does not match this.
+	/// </summary>
+	public static bool IsEditingText (this Gtk.Entry entry)
+	{
+		Gtk.Widget? entryText = entry.GetFirstChild ();
+
+		if (entryText is null) {
+			Console.Error.WriteLine ("Failed to find child text widget for Gtk.Entry");
+			return false;
+		}
+
+		return entryText.HasFocus;
 	}
 
 	/// <summary>
@@ -310,6 +336,34 @@ partial class GtkExtensions
 		if (relPos.X >= 0 && relPos.X <= widget.GetWidth () && relPos.Y >= 0 && relPos.Y <= widget.GetHeight ())
 			return true;
 		return false;
+	}
+
+	/// <summary>
+	/// Helper method for scrolling to the selected item in a list view.
+	/// When a new item is added, immediately scrolling to the end doesn't scroll far enough (likely
+	/// because the widget's size hasn't updated). Performing the scroll after UI events have
+	/// been processed works well.
+	/// </summary>
+	public static void ScrollToSelectedItem (this Gtk.ListView view, Gtk.SingleSelection selection)
+	{
+		GLib.Functions.IdleAdd (GLib.Constants.PRIORITY_LOW, (() => {
+			view.ScrollTo (selection.Selected, Gtk.ListScrollFlags.None, null);
+			return false;
+		}));
+	}
+
+	/// <summary>
+	/// Helper method for displaying a repeated tiling texture.
+	/// </summary>
+	public static void AppendRepeatingTexture (this Gtk.Snapshot snapshot, Gdk.Texture texture, Graphene.Rect bounds)
+	{
+		snapshot.PushRepeat (bounds, childBounds: null);
+
+		Graphene.Rect patternBounds = Graphene.Rect.Alloc ();
+		patternBounds.Init (0, 0, texture.Width, texture.Height);
+		snapshot.AppendTexture (texture, patternBounds);
+
+		snapshot.Pop ();
 	}
 }
 

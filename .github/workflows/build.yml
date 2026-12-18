@@ -13,17 +13,17 @@ on:
     - cron: '0 0 * * 0'
 
 env:
-  DOTNET_VERSION: 8.0.x
-  PINTA_VERSION: 3.1.2
+  DOTNET_VERSION: 10.0.x
+  PINTA_VERSION: 3.2
 
 jobs:
   build-ubuntu:
     runs-on: ubuntu-24.04
 
-    # Test building with .NET 8 and .NET 9
+    # Test building with .NET 10 (and .NET 11 when available)
     strategy:
       matrix:
-        dotnet_version: [8.0.x, 9.0.x]
+        dotnet_version: [10.0.x] # [10.0.x, 11.0.x]
 
     env:
       # Skip pkg-config version checks. Ubuntu 22.04 doesn't have a recent
@@ -37,9 +37,9 @@ jobs:
     steps:
     - name: Set environment variables
       run: echo "BUILD_DIR=${{runner.temp}}/pinta-${{env.PINTA_VERSION}}" >> $GITHUB_ENV
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{matrix.dotnet_version}}
     - name: Install Apt Dependencies
@@ -53,8 +53,8 @@ jobs:
         mkdir ${{env.BUILD_DIR}}
         tar -xzf pinta-${{env.PINTA_VERSION}}.tar.gz -C ${{runner.temp}}
     - name: Create temporary global.json
-      if: matrix.dotnet_version == '9.0.x'
-      run: mv .github/workflows/dotnet9.global.json ${{env.BUILD_DIR}}/global.json
+      if: matrix.dotnet_version == '11.0.x'
+      run: mv .github/workflows/dotnet11.global.json ${{env.BUILD_DIR}}/global.json
     - name: Build
       working-directory: ${{env.BUILD_DIR}}
       run: |
@@ -64,9 +64,8 @@ jobs:
       working-directory: ${{env.BUILD_DIR}}
       run: make test
     - name: Verify code formatting
-      if: matrix.dotnet_version == '9.0.x'
-      # Ignore warning CA1416 for unavailable platform-specific code, since this is unrelated to formatting.
-      run: dotnet format --no-restore --verify-no-changes --exclude-diagnostics CA1416
+      if: matrix.dotnet_version == '10.0.x'
+      run: dotnet format --no-restore --verify-no-changes
     - name: Test Install
       working-directory: ${{env.BUILD_DIR}}
       run: make install
@@ -74,26 +73,19 @@ jobs:
       working-directory: ${{env.BUILD_DIR}}
       run: make releasezip
     - name: Upload Installer
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Pinta-linux-dotnet-${{matrix.dotnet_version}}.zip
         path: ${{env.BUILD_DIR}}/pinta-${{env.PINTA_VERSION}}.zip
         if-no-files-found: error
 
   build-macos:
-    # Build for both intel and arm64
-    strategy:
-      matrix:
-        build: [ { dotnet_rid: osx-arm64, lib_path: "/opt/homebrew/lib", runner: macos-14 }, { dotnet_rid: osx-x64, lib_path: "/usr/local/lib", runner: macos-15-intel }]
-
-    name: build-macos (${{matrix.build.dotnet_rid}})
-
-    runs-on: ${{matrix.build.runner}}
+    runs-on: macos-15
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{env.DOTNET_VERSION}}
     - name: Install Dependencies
@@ -102,16 +94,16 @@ jobs:
         HOMEBREW_NO_INSTALL_FROM_API: 1
       run: brew install libadwaita adwaita-icon-theme gettext webp-pixbuf-loader
     - name: Build
-      run: dotnet build Pinta.sln -c Release
+      run: dotnet build Pinta.sln -c Release -p:BuildTranslations=true
     - name: Test
       env:
         # Add libraries from homebrew to the search path so they can be loaded by gir.core
-        DYLD_LIBRARY_PATH: ${{matrix.build.lib_path}}
+        DYLD_LIBRARY_PATH: '/opt/homebrew/lib'
       run: dotnet test Pinta.sln -c Release
 
     - name: Add Cert to Keychain
       if: github.event_name != 'pull_request'
-      uses: apple-actions/import-codesign-certs@v6
+      uses: apple-actions/import-codesign-certs@v7
       with:
         p12-file-base64: ${{ secrets.MAC_CERTS_BASE64 }}
         p12-password: ${{ secrets.MAC_CERTS_PASSWORD }}
@@ -122,13 +114,13 @@ jobs:
         MAC_DEV_PASSWORD: ${{ secrets.MAC_DEV_PASSWORD }}
       run: |
         cd installer/macos
-        ./build_installer.sh ${{matrix.build.dotnet_rid}}
+        ./build_installer.sh osx-arm64
 
     - name: Upload Installer
       if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
-        name: "Pinta-${{matrix.build.dotnet_rid}}.dmg"
+        name: "Pinta-osx-arm64.dmg"
         path: installer/macos/Pinta.dmg
         if-no-files-found: error
 
@@ -146,10 +138,10 @@ jobs:
         shell: msys2 {0}
 
     steps:
-    - uses: actions/checkout@v6
-    - uses: microsoft/setup-msbuild@v2.0.0
+    - uses: actions/checkout@v7
+    - uses: microsoft/setup-msbuild@v3.0.0
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{env.DOTNET_VERSION}}
     - name: Install dependencies
@@ -159,8 +151,11 @@ jobs:
         update: true
         msystem: ${{matrix.build.mingw_system}}
         install: mingw-w64-${{matrix.build.mingw_repo}}-libadwaita mingw-w64-${{matrix.build.mingw_repo}}-webp-pixbuf-loader
+    - name: List mingw libraries
+      if: ${{ runner.debug == '1' }}
+      run: ls ${{matrix.build.mingw_folder}}/bin
     - name: Build
-      run: dotnet build Pinta.sln -c Release -p:MinGWFolder=${{matrix.build.mingw_folder}}
+      run: dotnet build Pinta.sln -c Release -p:MinGWFolder=${{matrix.build.mingw_folder}} -p:BuildTranslations=true
     - name: Test
       run: dotnet test Pinta.sln -c Release -p:MinGWFolder=${{matrix.build.mingw_folder}}
 
@@ -176,16 +171,16 @@ jobs:
 
     - name: Upload Installer
       id: upload-unsigned-installer
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: "Pinta-${{matrix.build.dotnet_rid}}.exe"
         path: installer/windows/Pinta.exe
         if-no-files-found: error
 
-    # Only enable signing for commits on the release branch.
+    # Only enable signing for tagged releases.
     - name: Sign Installer
-      if: github.event_name != 'pull_request'
-      uses: signpath/github-action-submit-signing-request@v2
+      if: startsWith( github.ref, 'refs/tags/' )
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
         organization-id: "fb6d32c7-2808-4358-b9eb-f7482eb8c0a5"
@@ -197,11 +192,31 @@ jobs:
         output-artifact-directory: './signed-artifacts'
 
     - name: Upload Signed Installer
-      if: github.event_name != 'pull_request'
+      if: startsWith( github.ref, 'refs/tags/' )
       id: upload-signed-installer
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: "Pinta-signed-${{matrix.build.dotnet_rid}}.exe"
         path: ./signed-artifacts/Pinta.exe
         if-no-files-found: error
 
+  build-snapcraft:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-26.04-arm]
+
+    runs-on: ${{matrix.runner}}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - name: Correct git tags
+      run: git fetch --tags --force
+    - uses: canonical/craft-actions/snapcraft/pack@v1
+      id: build
+    - uses: actions/upload-artifact@v7
+      with:
+        path: ${{steps.build.outputs.snaps}}
+        archive: false

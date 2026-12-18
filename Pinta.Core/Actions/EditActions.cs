@@ -53,6 +53,7 @@ public sealed class EditActions
 	public Command ResizePalette { get; }
 
 	private Gio.File? last_palette_dir = null;
+	private Document? active_document = null;
 
 	private readonly ChromeManager chrome;
 	private readonly PaletteFormatManager palette_formats;
@@ -428,7 +429,40 @@ public sealed class EditActions
 			layer.Draw (g);
 		}
 
-		clipboard.SetImage (dest);
+		CopyImageToClipboard (clipboard, dest, new PointI (rect.X, rect.Y), doc.Selection);
+	}
+
+	/// <summary>
+	/// Copy an image to the clipboard.
+	/// This records two content providers: one with the image (equivalent to Clipboard.SetTexture()), and
+	/// one storing additional custom data that Pinta can check for when pasting.
+	/// </summary>
+	private static void CopyImageToClipboard (Gdk.Clipboard clipboard, ImageSurface image, PointI srcPos, DocumentSelection selection)
+	{
+		Gdk.Texture texture = image.ToTexture ();
+
+		ClipboardImageMetadata customImageMetadata = ClipboardImageMetadata.NewWithProperties ([]);
+		// Store the original position so we can later paste at the same location,
+		// e.g. to cut and paste into a different layer.
+		customImageMetadata.Position = srcPos;
+		// Store the original selection so we can paste with the correct mask, e.g. if an ellipse
+		// selection was used.
+		customImageMetadata.Selection = selection.Clone ();
+
+		// This is equivalent to gdk_clipboard_set_texture(), and will copy the image to the clipboard
+		// with suitable MIME types etc.
+		GObject.Value textureValue = new (Gdk.Texture.GetGType ());
+		textureValue.SetObject (texture);
+		Gdk.ContentProvider textureProvider = Gdk.ContentProvider.NewForValue (textureValue);
+
+		// Wrap our custom data in a content provider.
+		GObject.Value customDataValue = new (ClipboardImageMetadata.GetGType ());
+		customDataValue.SetObject (customImageMetadata);
+		Gdk.ContentProvider customProvider = Gdk.ContentProvider.NewForValue (customDataValue);
+
+		// Combine the two providers and add it to the clipboard.
+		clipboard.SetContent (
+			GdkExtensions.CreateContentProviderUnion ([textureProvider, customProvider]));
 	}
 
 	private void HandlerPintaCoreActionsEditCutActivated (object sender, EventArgs e)
@@ -616,14 +650,41 @@ public sealed class EditActions
 
 	private void WorkspaceActiveDocumentChanged (object? sender, EventArgs e)
 	{
-		if (!workspace.HasOpenDocuments) {
-			Undo.Sensitive = false;
-			Redo.Sensitive = false;
-			return;
+		if (active_document != null) {
+			active_document.History.HistoryItemAdded -= OnDocumentHistoryChanged;
+			active_document.History.ActionRedone -= OnDocumentHistoryChanged;
+			active_document.History.ActionUndone -= OnDocumentHistoryChanged;
 		}
 
-		Redo.Sensitive = workspace.ActiveWorkspace.History.CanRedo;
-		Undo.Sensitive = workspace.ActiveWorkspace.History.CanUndo;
+		active_document = workspace.ActiveDocumentOrDefault;
+
+		// Register event handlers for the new document to update the undo/redo state.
+		if (active_document != null) {
+			active_document.History.HistoryItemAdded += OnDocumentHistoryChanged;
+			active_document.History.ActionRedone += OnDocumentHistoryChanged;
+			active_document.History.ActionUndone += OnDocumentHistoryChanged;
+		}
+
+		// Force an update of the undo/redo state after switching documents.
+		UpdateUndoRedoActions ();
 	}
+
+	private void OnDocumentHistoryChanged (object? sender, EventArgs e)
+	{
+		UpdateUndoRedoActions ();
+	}
+
+	private void UpdateUndoRedoActions ()
+	{
+		if (active_document != null) {
+			Redo.Sensitive = active_document.Workspace.History.CanRedo;
+			Undo.Sensitive = active_document.Workspace.History.CanUndo;
+		} else {
+			Redo.Sensitive = false;
+			Undo.Sensitive = false;
+		}
+
+	}
+
 	#endregion
 }

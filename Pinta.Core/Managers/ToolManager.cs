@@ -102,6 +102,7 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 
 	public event EventHandler<ToolEventArgs>? ToolAdded;
 	public event EventHandler<ToolEventArgs>? ToolRemoved;
+	public event EventHandler<ToolEventArgs>? ToolActivated;
 
 	public BaseTool? CurrentTool { get; private set; }
 
@@ -109,8 +110,6 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 
 	public void AddTool (BaseTool tool)
 	{
-		tool.ToolItem.OnClicked += HandleToolBoxToolItemClicked;
-
 		if (!tools.Add (tool))
 			throw new Exception ("Attempted to add a duplicate tool");
 
@@ -128,10 +127,6 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 
 		if (tool is null)
 			return;
-
-		tool.ToolItem.OnClicked -= HandleToolBoxToolItemClicked;
-		tool.ToolItem.Active = false;
-		tool.ToolItem.Sensitive = false;
 
 		if (!tools.Remove (tool))
 			throw new Exception ("Attempted to remove a tool that wasn't registered");
@@ -152,24 +147,6 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 		}
 
 		ToolRemoved?.Invoke (this, new ToolEventArgs (tool));
-	}
-
-	private void HandleToolBoxToolItemClicked (object? sender, EventArgs e)
-	{
-		if (sender is not ToolBoxButton tb)
-			return;
-
-		BaseTool new_tool = tb.Tool;
-
-		// Don't let the user unselect the current tool
-		if (CurrentTool != null && new_tool.GetType ().Name == CurrentTool.GetType ().Name) {
-			if (PreviousTool != CurrentTool)
-				tb.Active = true;
-
-			return;
-		}
-
-		SetCurrentTool (new_tool);
 	}
 
 	private BaseTool? FindTool (string name)
@@ -197,7 +174,6 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 		// Load new tool
 		CurrentTool = tool;
 
-		tool.ToolItem.Active = true;
 		tool.DoActivated (workspace_manager.ActiveDocumentOrDefault);
 
 		ToolImage.SetFromIconName (tool.Icon);
@@ -211,6 +187,8 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 
 		workspace_manager.Invalidate ();
 		chrome_manager.SetStatusBarText ($" {tool.Name}: {tool.StatusBarText}");
+
+		ToolActivated?.Invoke (this, new ToolEventArgs (tool));
 	}
 
 	public bool SetCurrentTool (string tool)
@@ -263,7 +241,6 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 		chrome_manager.ToolToolBar.RemoveAll ();
 
 		tool.DoDeactivated (workspace_manager.ActiveDocumentOrDefault, newTool);
-		tool.ToolItem.Active = false;
 	}
 
 	public void DoMouseDown (Document document, ToolMouseEventArgs args)
@@ -372,19 +349,25 @@ public sealed class ToolManager : IEnumerable<BaseTool>, IToolService
 	private Gtk.ScrolledWindow? tool_widgets_scroll;
 
 	private Gtk.Label ToolLabel => tool_label ??= Gtk.Label.New (string.Format (" {0}:  ", Translations.GetString ("Tool")));
-	private Gtk.Image ToolImage => tool_image ??= new Gtk.Image ();
+	private Gtk.Image ToolImage => tool_image ??= Gtk.Image.New ();
 	private Gtk.Separator ToolSeparator => tool_sep ??= GtkExtensions.CreateToolBarSeparator ();
 	private Gtk.Box ToolWidgetsBox => tool_widgets_box ??= Gtk.Box.New (Gtk.Orientation.Horizontal, 0);
 	// Scroll the toolbar contents if they are very long (e.g. the line/curve tool).
-	private Gtk.ScrolledWindow ToolWidgetsScroll
-		=> tool_widgets_scroll ??= new Gtk.ScrolledWindow () {
-			Child = ToolWidgetsBox,
-			HscrollbarPolicy = Gtk.PolicyType.Automatic,
-			VscrollbarPolicy = Gtk.PolicyType.Never,
-			HasFrame = false,
-			OverlayScrolling = true,
-			WindowPlacement = Gtk.CornerType.BottomRight,
-			Hexpand = true,
-			Halign = Gtk.Align.Fill,
-		};
+	private Gtk.ScrolledWindow ToolWidgetsScroll {
+		get {
+			if (tool_widgets_scroll == null) {
+				tool_widgets_scroll = Gtk.ScrolledWindow.New ();
+				tool_widgets_scroll.Child = ToolWidgetsBox;
+				tool_widgets_scroll.HscrollbarPolicy = Gtk.PolicyType.Automatic;
+				tool_widgets_scroll.VscrollbarPolicy = Gtk.PolicyType.Never;
+				tool_widgets_scroll.HasFrame = false;
+				tool_widgets_scroll.OverlayScrolling = true;
+				tool_widgets_scroll.WindowPlacement = Gtk.CornerType.BottomRight;
+				tool_widgets_scroll.Hexpand = true;
+				tool_widgets_scroll.Halign = Gtk.Align.Fill;
+			}
+
+			return tool_widgets_scroll;
+		}
+	}
 }

@@ -20,7 +20,7 @@ enum HandlePoint
 /// <summary>
 /// A handle for specifying a rectangular region.
 /// </summary>
-public class RectangleHandle : IToolHandle
+public sealed class RectangleHandle : IToolHandle
 {
 	private readonly IWorkspaceService workspace;
 
@@ -53,6 +53,9 @@ public class RectangleHandle : IToolHandle
 
 	#region IToolHandle Implementation
 	public bool Active { get; set; }
+
+	public bool ContainsPoint (PointD windowPoint)
+		=> handles.Values.Any (c => c.ContainsPoint (windowPoint));
 
 	public void Draw (Gtk.Snapshot snapshot)
 	{

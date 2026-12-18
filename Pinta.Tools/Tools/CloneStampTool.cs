@@ -25,6 +25,7 @@
 // THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using Gdk;
 using Pinta.Core;
 
@@ -38,24 +39,38 @@ public sealed class CloneStampTool : BaseBrushTool
 	private PointI? last_point = null;
 
 	private readonly SystemManager system_manager;
+	private readonly IWorkspaceService workspace;
+	private readonly BrushHandle handle;
+	private bool move_origin_handle = true;
 	public CloneStampTool (IServiceProvider services) : base (services)
 	{
 		system_manager = services.GetService<SystemManager> ();
+		workspace = services.GetService<IWorkspaceService> ();
+
+		handle = new BrushHandle (workspace);
+
+		// Update cursor on zoom
+		workspace.ViewSizeChanged += (_, _) => {
+			if (IsActiveTool ()) {
+				SetCursor (DefaultCursor);
+			}
+		};
 	}
 
 	public override string Name => Translations.GetString ("Clone Stamp");
 	public override string Icon => Pinta.Resources.Icons.ToolCloneStamp;
 	// Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
 	public override string StatusBarText => Translations.GetString ("{0} + left click to set origin, left click to paint.", system_manager.CtrlLabel ());
-	public override bool CursorChangesOnZoom => true;
 	public override Gdk.Key ShortcutKey => new (Gdk.Constants.KEY_L);
 	public override int Priority => 47;
 	protected override bool ShowAntialiasingButton => true;
+	public override IEnumerable<IToolHandle> Handles => [handle];
 
 	public override Cursor DefaultCursor {
 		get {
+			double scale = workspace.GetScale ();
 			var icon = GdkExtensions.CreateIconWithShape ("Cursor.CloneStamp.png",
-							CursorShape.Ellipse, BrushWidth, 16, 26,
+							CursorShape.Ellipse, scale, BrushWidth, 16, 26,
 							out var iconOffsetX, out var iconOffsetY);
 			return Gdk.Cursor.NewFromTexture (icon, iconOffsetX, iconOffsetY, null);
 		}
@@ -85,16 +100,22 @@ public sealed class CloneStampTool : BaseBrushTool
 		} else {
 			origin = e.Point;
 			offset = null;
+			UpdateOriginHandle (document, origin.Value.X, origin.Value.Y, false);
 		}
 	}
 
 	protected override void OnMouseMove (Document document, ToolMouseEventArgs e)
 	{
-		if (!painting || !offset.HasValue)
+		if (!offset.HasValue)
 			return;
 
 		var x = e.Point.X;
 		var y = e.Point.Y;
+
+		UpdateOriginHandle (document, x - offset.Value.X, y - offset.Value.Y, true);
+
+		if (!painting)
+			return;
 
 		if (!last_point.HasValue) {
 			last_point = e.Point;
@@ -125,6 +146,9 @@ public sealed class CloneStampTool : BaseBrushTool
 	{
 		painting = false;
 
+		if (e.IsControlPressed)
+			handle.Active = true;
+
 		using Cairo.Context g = new (document.Layers.CurrentUserLayer.Surface);
 		g.SetSourceSurface (document.Layers.ToolLayer.Surface, 0, 0);
 		g.Paint ();
@@ -143,22 +167,34 @@ public sealed class CloneStampTool : BaseBrushTool
 	{
 		// Note that this WON'T work if user presses control key and THEN selects the tool!
 		if (e.Key.IsControlKey ()) {
+			move_origin_handle = false;
 			SetCursor (Gdk.Cursor.NewFromTexture (Resources.GetIcon ("Cursor.CloneStampSetSource.png"), 16, 26, null));
 		}
 
-		return false;
+		return base.OnKeyDown (document, e);
 	}
 
 	protected override bool OnKeyUp (Document document, ToolKeyEventArgs e)
 	{
-		if (e.Key.IsControlKey ())
+		if (e.Key.IsControlKey ()) {
+			move_origin_handle = true;
 			SetCursor (DefaultCursor);
+		}
 
-		return false;
+		return base.OnKeyUp (document, e);
 	}
 
 	protected override void OnDeactivated (Document? document, BaseTool? newTool)
 	{
 		origin = null;
+		handle.Active = false;
+	}
+
+	private void UpdateOriginHandle (Document document, int x, int y, bool move_event)
+	{
+		if (move_origin_handle || (!move_event))
+			handle.CanvasPosition = new (x, y);
+		handle.BrushWidth = BrushWidth;
+		document.Workspace.Invalidate (handle.InvalidateRect);
 	}
 }

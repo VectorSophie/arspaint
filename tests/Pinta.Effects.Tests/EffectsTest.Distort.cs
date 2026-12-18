@@ -99,7 +99,10 @@ partial class EffectsTest
 	public void FrostedGlass ()
 	{
 		FrostedGlassEffect effect = new (Utilities.CreateMockServices ());
-		effect.Data.Amount = 7;
+		effect.Data.MaxScatterRadius = 7;
+		effect.Data.MinScatterRadius = 0;
+		effect.Data.Smoothness = 2;
+		effect.Data.Diffusion = 0.7;
 		effect.Data.Seed = new (42);
 		Utilities.TestEffect (effect, "frostedglass1.png");
 	}
@@ -233,5 +236,30 @@ partial class EffectsTest
 		effect.Data.Amount = 20;
 		effect.Data.Antialias = 4;
 		Utilities.TestEffect (effect, "twist2.png");
+	}
+
+	[Test]
+	public void Twist3 ()
+	{
+		TwistEffect effect = new (Utilities.CreateMockServices ());
+		Utilities.TestEffect (effect, "twist3.png");
+	}
+
+	[Test]
+	public void Twist4 ()
+	{
+		TwistEffect effect = new (Utilities.CreateMockServices ());
+		effect.Data.CenterOffset = new CenterOffset<double> (-0.6, -0.6);
+		effect.Data.EdgeBehavior = EdgeBehavior.Clamp;
+		Utilities.TestEffect (effect, "twist4.png");
+	}
+
+	[Test]
+	public void Twist5 ()
+	{
+		TwistEffect effect = new (Utilities.CreateMockServices ());
+		effect.Data.CenterOffset = new CenterOffset<double> (-0.6, -0.6);
+		effect.Data.EdgeBehavior = EdgeBehavior.Primary;
+		Utilities.TestEffect (effect, "twist5.png");
 	}
 }

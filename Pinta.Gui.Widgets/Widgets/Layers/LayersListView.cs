@@ -26,19 +26,28 @@
 // THE SOFTWARE.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Pinta.Core;
 
 namespace Pinta.Gui.Widgets;
 
-public sealed class LayersListView : Gtk.ScrolledWindow
+[GObject.Subclass<Gtk.ScrolledWindow>]
+public sealed partial class LayersListView
 {
-	private readonly Gio.ListStore list_model;
-	private readonly Gtk.SingleSelection selection_model;
+	private Gio.ListStore list_model;
+	private Gtk.SingleSelection selection_model;
+	private Gtk.ListView list_view;
 	private Document? active_document;
 	private bool changing_selection = false;
 
-	public LayersListView ()
+	public static new LayersListView New ()
+		=> NewWithProperties ([]);
+
+	[MemberNotNull (nameof (list_model))]
+	[MemberNotNull (nameof (selection_model))]
+	[MemberNotNull (nameof (list_view))]
+	partial void Initialize ()
 	{
 		// --- Control creaton
 
@@ -51,9 +60,9 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 		factory.OnSetup += HandleFactorySetup;
 		factory.OnBind += HandleFactoryBind;
 
-		Gtk.ListView view = Gtk.ListView.New (selectionModel, factory);
-		view.CanFocus = false;
-		view.OnActivate += HandleRowActivated;
+		Gtk.ListView listView = Gtk.ListView.New (selectionModel, factory);
+		listView.CanFocus = false;
+		listView.OnActivate += HandleRowActivated;
 
 		// --- Initialization (Gtk.Widget)
 
@@ -63,12 +72,13 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 		// --- Initialization (Gtk.ScrolledWindow)
 
 		SetPolicy (Gtk.PolicyType.Automatic, Gtk.PolicyType.Automatic);
-		SetChild (view);
+		SetChild (listView);
 
 		// --- References to keep
 
 		list_model = listModel;
 		selection_model = selectionModel;
+		list_view = listView;
 
 		// --- Other initialization (TODO: remove references to PintaCore)
 
@@ -80,7 +90,7 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 		Gtk.SignalListItemFactory.SetupSignalArgs args)
 	{
 		var item = (Gtk.ListItem) args.Object;
-		item.SetChild (new LayersListViewItemWidget ());
+		item.SetChild (LayersListViewItemWidget.New ());
 	}
 
 	private static void HandleFactoryBind (
@@ -155,11 +165,12 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 			return;
 
 		foreach (var layer in doc.Layers.UserLayers.Reverse ())
-			list_model.Append (new LayersListViewItem (doc, layer));
+			list_model.Append (LayersListViewItem.New (doc, layer));
 
 		// Update our selection to match the document's active layer.
 		int currentModelIndex = doc.Layers.Count () - 1 - doc.Layers.CurrentUserLayerIndex;
 		selection_model.SelectItem ((uint) currentModelIndex, unselectRest: true);
+		list_view.ScrollToSelectedItem (selection_model);
 
 		doc.History.HistoryItemAdded += HandleHistoryChanged;
 		doc.History.ActionUndone += HandleHistoryChanged;
@@ -187,7 +198,8 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 		ArgumentNullException.ThrowIfNull (active_document);
 
 		int index = active_document.Layers.Count () - 1 - e.Index;
-		list_model.Insert ((uint) index, new LayersListViewItem (active_document, active_document.Layers[e.Index]));
+		list_model.Insert ((uint) index, LayersListViewItem.New (active_document, active_document.Layers[e.Index]));
+		list_view.ScrollToSelectedItem (selection_model);
 	}
 
 	private void HandleLayerRemoved (object? sender, IndexEventArgs e)
@@ -196,6 +208,7 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 
 		// Note: don't need to subtract 1 because the layer has already been removed from the document.
 		list_model.Remove ((uint) (active_document.Layers.Count () - e.Index));
+		list_view.ScrollToSelectedItem (selection_model);
 	}
 
 	private void HandleSelectedLayerChanged (object? sender, EventArgs e)
@@ -204,6 +217,7 @@ public sealed class LayersListView : Gtk.ScrolledWindow
 
 		int index = active_document.Layers.Count () - 1 - active_document.Layers.CurrentUserLayerIndex;
 		selection_model.SelectItem ((uint) index, unselectRest: true);
+		list_view.ScrollToSelectedItem (selection_model);
 	}
 
 	private void HandleLayerPropertyChanged (object? sender, EventArgs e)

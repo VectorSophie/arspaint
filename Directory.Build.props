@@ -1,13 +1,13 @@
 <Project>
   <PropertyGroup>
     <!-- The target framework can be set with an environment variable of the same name -->
-    <TargetFramework Condition=" '$(TargetFramework)' == '' ">net8.0</TargetFramework>
+    <TargetFramework Condition=" '$(TargetFramework)' == '' ">net10.0</TargetFramework>
     <Nullable>enable</Nullable>
 
     <!-- Versioning and assembly info -->
-    <Version>3.1.2.0</Version>
+    <Version>3.2.0.0</Version>
     <!-- User-facing version number, used for the version command line argument -->
-    <InformationalVersion>3.1.2</InformationalVersion>
+    <InformationalVersion>3.2</InformationalVersion>
     <Authors>PintaProject</Authors>
     <Company />
     <Product />

@@ -1,0 +1,3158 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-15 00:27+0000\n"
+"PO-Revision-Date: 2026-11-09 11:04+0000\n"
+"Last-Translator: Baurzhan Muftakhidinov <baurthefirst@gmail.com>\n"
+"Language-Team: Kazakh <https://hosted.weblate.org/projects/pinta/pinta/kk/>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:284
+msgid " (in user directory)"
+msgstr " (пайдаланушы бумасында)"
+
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:56
+msgid " Selection Mode: "
+msgstr " Ерекшелеу режимі: "
+
+#: ../Pinta.Core/Managers/EffectsManager.cs:78
+#: ../Pinta.Core/Managers/EffectsManager.cs:116
+msgid "..."
+msgstr "..."
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:236
+msgid "3 x 3 Region"
+msgstr "3 x 3 аумағы"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:237
+msgid "5 x 5 Region"
+msgstr "5 x 5 аумағы"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:238
+msgid "7 x 7 Region"
+msgstr "7 x 7 аумағы"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:239
+msgid "9 x 9 Region"
+msgstr "9 x 9 аумағы"
+
+#: ../Pinta/MainWindow.cs:397
+msgid "A_dd-ins"
+msgstr "Қосы_мшалар"
+
+#: ../Pinta.Core/Actions/AppActions.cs:44
+msgid "About"
+msgstr "Осы туралы"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:64
+msgid "About Pinta"
+msgstr "Pinta туралы"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:61
+#: ../Pinta.Core/Actions/LayerActions.cs:400
+#: ../Pinta/Actions/Edit/PasteAction.cs:187
+msgid "Add New Layer"
+msgstr "Жаңа қабатты қосу"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:24
+msgid "Add Noise"
+msgstr "Шу қосу"
+
+#: ../Pinta.Core/Actions/AddinActions.cs:40
+msgid "Add-in Manager..."
+msgstr "Қосымшалар менеджері..."
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:852
+msgid "Added"
+msgstr "Қосылды"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:104
+#: ../Pinta/MainWindow.cs:460
+msgid "Adjustments"
+msgstr "Түзетулер"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:207
+msgid "After select"
+msgstr "Таңдаудан кейін"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:76
+#: ../Pinta.Effects/Effects/AlignObjectEffect.cs:12
+msgid "Align Object"
+msgstr "Объектіні туралау"
+
+#. Translators: 'All Petite Caps' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:206
+msgid "All Petite Caps"
+msgstr "Барлық кішірек бас әріптер"
+
+#. Translators: 'All Small Caps' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:194
+msgid "All Small Caps"
+msgstr "Барлық кіші бас әріптер"
+
+#: ../Pinta.Core/Actions/EditActions.cs:619
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:302
+#: ../Pinta/Actions/File/OpenDocumentAction.cs:102
+msgid "All files"
+msgstr "Барлық файлдар"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:371
+msgid "Alpha"
+msgstr "Альфа"
+
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:212
+msgid "Alpha Gradient"
+msgstr "Альфа градиенті"
+
+#: ../Pinta.Effects/Effects/BulgeEffect.cs:116
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:88
+#: ../Pinta.Effects/Effects/SharpenEffect.cs:57
+#: ../Pinta.Effects/Effects/TwistEffect.cs:217
+#: ../Pinta.Effects/Effects/ZoomBlurEffect.cs:136
+msgid "Amount"
+msgstr "Мөлшері"
+
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:154
+msgid "Anchor:"
+msgstr "Зәкір:"
+
+#: ../Pinta.Effects/Effects/EdgeDetectEffect.cs:81
+#: ../Pinta.Effects/Effects/EmbossEffect.cs:120
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:169
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:168
+#: ../Pinta.Effects/Effects/MotionBlurEffect.cs:147
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:136
+#: ../Pinta.Effects/Effects/ReliefEffect.cs:77
+#: ../Pinta.Tools/Brushes/SlashBrush.cs:53
+#: ../Pinta.Tools/Editable/EditEngines/ArrowedEditEngine.cs:310
+#: ../Pinta/Actions/Layers/RotateZoomLayerAction.cs:145
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:72
+msgid "Angle"
+msgstr "Бұрыш"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:14
+msgid "Animate Selection Outline"
+msgstr "Таңдау құрылымын анимациялау"
+
+#: ../Pinta.Effects/Effects/TwistEffect.cs:225
+msgid "Antialias"
+msgstr "Тегістеу"
+
+#: ../Pinta.Core/Classes/BaseTool.cs:359
+msgid "Antialiasing Off"
+msgstr "Тегістеу сөндірулі"
+
+#: ../Pinta.Core/Classes/BaseTool.cs:358
+msgid "Antialiasing On"
+msgstr "Тегістеу іске қосылған"
+
+#: ../Pinta.Tools/Editable/EditEngines/ArrowedEditEngine.cs:262
+msgid "Arrow"
+msgstr "Бағдарша"
+
+#: ../Pinta.Effects/Effects/InkSketchEffect.cs:41
+#: ../Pinta.Effects/Effects/OilPaintingEffect.cs:32
+#: ../Pinta.Effects/Effects/PencilSketchEffect.cs:33
+msgid "Artistic"
+msgstr "Көркемдік"
+
+#. Translators: Image dithering matrix named after Bill Atkinson
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:28
+msgid "Atkinson"
+msgstr "Аткинсон"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:3
+msgid "Author"
+msgstr "Авторы"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:271
+msgid "Auto"
+msgstr "Авто"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:63
+msgid "Auto Crop"
+msgstr "Автоматты қиып жіберу"
+
+#: ../Pinta.Effects/Adjustments/AutoLevelEffect.cs:24
+msgid "Auto Level"
+msgstr "Авто деңгей"
+
+#: ../Pinta.Tools/Tools/SelectTool.cs:264
+msgid "Autoscroll Off"
+msgstr "Автоайналдыру сөндірулі"
+
+#: ../Pinta.Tools/Tools/SelectTool.cs:263
+msgid "Autoscroll On"
+msgstr "Автоайналдыру іске қосулы"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:19
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:131
+msgid "Background"
+msgstr "Фон"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:118
+msgid "Background Color"
+msgstr "Фон түсі"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:322
+msgid "Background:"
+msgstr "Фон:"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:94
+msgid "Based on the work of Paint.NET:"
+msgstr "Paint.NET жұмысына негізделген:"
+
+#. Translators: Gradient with the colors of the flag of Italy: red, white, and green
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:23
+msgid "Beautiful Italy"
+msgstr "Әдемі Италия"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:84
+msgid "Best Fit"
+msgstr "Ең қолайлы өлшем"
+
+#. Translators: 'Bevel Join' refers to the Cairo.LineJoin property
+#: ../Pinta.Tools/Tools/TextTool.cs:458
+msgid "Bevel Join"
+msgstr "Қиғаш бірігу"
+
+#: ../Pinta.Core/Enumerations/ResamplingMode.cs:22
+msgid "Bilinear"
+msgstr "Билинейлік"
+
+#. Translators: Simple gradient that goes from black to white
+#: ../Pinta.Effects/Adjustments/BlackAndWhiteEffect.cs:29
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:27
+msgid "Black and White"
+msgstr "Ақ-қара"
+
+#: ../Pinta/Dialogs/LayerPropertiesDialog.cs:73
+msgid "Blend Mode"
+msgstr "Араластыру режимі"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:121
+#: ../Pinta.Effects/Dialogs/Effects.PosterizeDialog.cs:64
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:370
+msgid "Blue"
+msgstr "Көк"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:91
+msgid "Blue "
+msgstr "Көк "
+
+#: ../Pinta.Effects/Effects/FragmentEffect.cs:33
+#: ../Pinta.Effects/Effects/GaussianBlurEffect.cs:28
+#: ../Pinta.Effects/Effects/MotionBlurEffect.cs:33
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:27
+#: ../Pinta.Effects/Effects/UnfocusEffect.cs:27
+#: ../Pinta.Effects/Effects/ZoomBlurEffect.cs:32
+msgid "Blurs"
+msgstr "Бұлыңғырлау"
+
+#. Translators: 'Bold' (700) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:302
+msgid "Bold"
+msgstr "Жуан"
+
+#. Translators: Gradient that starts out white, like the core of a raging fire, and then goes through yellow, red, and black (like visible black smoke), and finally transparent, blending with the background
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:31
+msgid "Bonfire"
+msgstr "Гүлзар"
+
+#. Translators: 'Book' (380) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:278
+msgid "Book"
+msgstr "Кітап"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:40
+msgid "Bottom Center"
+msgstr "Төменгі орта"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:39
+msgid "Bottom Left"
+msgstr "Төменгі сол жақ"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:41
+msgid "Bottom Right"
+msgstr "Төменгі оң жақ"
+
+#: ../Pinta.Effects/Adjustments/BrightnessContrastEffect.cs:87
+#: ../Pinta.Effects/Effects/GlowEffect.cs:79
+msgid "Brightness"
+msgstr "Жарықтылық"
+
+#: ../Pinta.Effects/Adjustments/BrightnessContrastEffect.cs:40
+msgid "Brightness / Contrast"
+msgstr "Жарықтылық / Контраст"
+
+#: ../Pinta.Effects/Effects/OilPaintingEffect.cs:147
+msgid "Brush Size"
+msgstr "Қылқалам өлшемі"
+
+#: ../Pinta.Tools/Tools/BaseBrushTool.cs:129
+msgid "Brush width"
+msgstr "Қылқалам ені"
+
+#: ../Pinta.Effects/Effects/BulgeEffect.cs:23
+msgid "Bulge"
+msgstr "Дөңес"
+
+#. Translators: Image dithering matrix named after Daniel Burkes
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:24
+msgid "Burkes"
+msgstr "Беркс"
+
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:121
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:90
+msgid "By absolute size:"
+msgstr "Абсолютті өлшем бойынша:"
+
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:114
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:83
+msgid "By percentage:"
+msgstr "Пайыз бойынша:"
+
+#: ../Pinta.Core/Actions/EditActions.cs:556
+#: ../Pinta.Gui.Addins/InstallDialog.cs:126
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:498
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:96
+msgid "Cancel"
+msgstr "Бас тарту"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:13 ../Pinta/Pads/CanvasPad.cs:41
+msgid "Canvas"
+msgstr "Кенеп"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:122
+msgid "Canvas Grid Settings"
+msgstr "Кенеп торының баптаулары"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:123
+msgid "Canvas Grid..."
+msgstr "Кенеп торы..."
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:1
+msgid "Category"
+msgstr "Санат"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:176
+msgid "Cell Radius"
+msgstr "Ұяшық радиусы"
+
+#: ../Pinta.Effects/Effects/PixelateEffect.cs:121
+msgid "Cell Size"
+msgstr "Ұяшық өлшемі"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:19
+msgid "Cells"
+msgstr "Ұяшықтар"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:37
+msgid "Center"
+msgstr "Ортасы"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:371
+msgid "Center Align"
+msgstr "Ортасына туралау"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:36
+msgid "Center Left"
+msgstr "Ортаңғы сол жақ"
+
+#: ../Pinta.Effects/Effects/DentsEffect.cs:159
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:96
+#: ../Pinta.Effects/Effects/TwistEffect.cs:229
+msgid "Center Offset"
+msgstr "Орталық ығысу"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:38
+msgid "Center Right"
+msgstr "Ортаңғы оң жақ"
+
+#: ../Pinta.Effects/Effects/MotionBlurEffect.cs:154
+msgid "Centered"
+msgstr "Ортасына келтірілген"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:215
+msgid "Centimeters"
+msgstr "Сантиметрлер"
+
+#: ../Pinta.Tools/Tools/BaseBrushTool.cs:47
+msgid "Change brush width."
+msgstr "Қылқалам енін өзгерту."
+
+#: ../Pinta.Tools/Tools/TextTool.cs:238
+msgid "Change font size."
+msgstr "Қаріп өлшемін өзгерту."
+
+#: ../Pinta.Tools/Tools/TextTool.cs:237
+msgid "Change font size. Shortcut keys: [ ]"
+msgstr "Қаріп өлшемін өзгерту. Жарлық пернелері: [ ]"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:370
+msgid "Change outline width."
+msgstr "Құрылым енін өзгерту."
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:300
+msgid "Changed Shape Type"
+msgstr "Пішін түрі өзгертілді"
+
+#. Translators: Gradient that starts out off-white, like cherry blossoms against sunlight, then goes through pink, then light blue (like the sky) and finally transparent, blending with the background
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:35
+msgid "Cherry Blossom"
+msgstr "Шие гүлі"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:666
+#: ../Pinta.Gui.Widgets/Dialogs/SimpleEffectDialog.cs:359
+#: ../Pinta/Dialogs/PreferencesDialog.cs:183
+msgid "Choose Color"
+msgstr "Түсті таңдау"
+
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:380
+msgid "Choose Colors"
+msgstr "Түстерді таңдау"
+
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:164
+msgid "Choose Palette Color"
+msgstr "Палитра түсін таңдау"
+
+#: ../Pinta.Tools/Brushes/CircleBrush.cs:36
+msgid "Circles"
+msgstr "Шеңберлер"
+
+#. Translators: Arrangement of points along a circular path
+#: ../Pinta.Core/Algorithms/SpatialPartition.cs:170
+msgid "Circular"
+msgstr "Шеңберлі"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:7
+msgid "Clamp"
+msgstr "Қысқыш"
+
+#: ../Pinta.Tools/Tools/RectangleSelectTool.cs:42
+msgid ""
+"Click and drag to draw a rectangular selection.\n"
+"Hold Shift to constrain to a square."
+msgstr ""
+"Тіктөртбұрышты ерекшелеуді салу үшін шертіп, тартыңыз.\n"
+"Шаршыға шектеу үшін Shift пернесін басып тұрыңыз."
+
+#: ../Pinta.Tools/Tools/EllipseSelectTool.cs:41
+msgid ""
+"Click and drag to draw an elliptical selection.\n"
+"Hold Shift to constrain to a circle."
+msgstr ""
+"Эллипстік ерекшелеуді салу үшін шертіп, тартыңыз.\n"
+"Шеңберге шектеу үшін Shift пернесін басып тұрыңыз."
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:62
+msgid ""
+"Click and drag to draw gradient from primary to secondary color.\n"
+"Right click to reverse.\n"
+"Click on a control point and drag to move it."
+msgstr ""
+"Негізгіден қосымша түске градиент салу үшін шертіп, тартыңыз.\n"
+"Кері қайтару үшін оң жақпен шертіңіз.\n"
+"Басқару нүктесін жылжыту үшін оны шертіп, тартыңыз."
+
+#: ../Pinta.Tools/Tools/PanTool.cs:42
+msgid "Click and drag to navigate image."
+msgstr "Сурет бойынша шарлау үшін шертіп, тартыңыз."
+
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:356
+msgid "Click to reset primary and secondary color."
+msgstr "Негізгі және қосымша түсті бастапқы күйге қайтару үшін шертіңіз."
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:602
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:344
+msgid "Click to select primary color."
+msgstr "Негізгі түсті таңдау үшін шертіңіз."
+
+#: ../Pinta.Tools/Tools/MagicWandTool.cs:57
+msgid ""
+"Click to select region of similar color.\n"
+"Hold shift to use Global mode."
+msgstr ""
+"Ұқсас түсті аймақты таңдау үшін шертіңіз.\n"
+"Глобалды режимді пайдалану үшін Shift пернесін басып тұрыңыз."
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:607
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:348
+msgid "Click to select secondary color."
+msgstr "Қосымша түсті таңдау үшін шертіңіз."
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:367
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:351
+msgid "Click to switch between primary and secondary color."
+msgstr "Негізгі және қосымша түстер арасында ауысу үшін шертіңіз."
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:373
+#: ../Pinta/Dialogs/NewImageDialog.cs:430
+#: ../Pinta/Dialogs/NewImageDialog.cs:449
+#: ../Pinta/Dialogs/NewImageDialog.cs:545
+msgid "Clipboard"
+msgstr "Алмасу буфері"
+
+#: ../Pinta.Tools/Tools/CloneStampTool.cs:60
+msgid "Clone Stamp"
+msgstr "Клондық мөртабан"
+
+#: ../Pinta.Core/Actions/FileActions.cs:81
+#: ../Pinta.Gui.Addins/InstallDialog.cs:343
+msgid "Close"
+msgstr "Жабу"
+
+#: ../Pinta.Core/Actions/WindowActions.cs:51
+msgid "Close All"
+msgstr "Барлығын жабу"
+
+#: ../Pinta.Tools/Editable/EditEngines/RectangleEditEngine.cs:37
+msgid "Closed Curve Shape"
+msgstr "Тұйықталған қисық пішін"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:275
+msgid "Closed Line/Curve Series"
+msgstr "Тұйықталған сызықтар/қисықтар сериясы"
+
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:26
+msgid "Clouds"
+msgstr "Бұлттар"
+
+#: ../Pinta.Effects/Effects/OilPaintingEffect.cs:151
+msgid "Coarseness"
+msgstr "Ірілік"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:26
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:43
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:23
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:323
+msgid "Color"
+msgstr "Түс"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:33
+msgid "Color Burn"
+msgstr "Түсті күйдіру"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:34
+msgid "Color Dodge"
+msgstr "Түсті ағарту"
+
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:215
+msgid "Color Gradient"
+msgstr "Түрлі-түсті градиент"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:328
+msgid "Color Mode"
+msgstr "Түс режимі"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:57
+msgid "Color Picker"
+msgstr "Түс таңдау"
+
+#: ../Pinta.Effects/Effects/PencilSketchEffect.cs:90
+msgid "Color Range"
+msgstr "Түстер ауқымы"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:171
+msgid "Color Saturation"
+msgstr "Түс қанықтылығы"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:6
+#: ../Pinta.Effects/Effects/CellsEffect.cs:183
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:148
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:158
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:174
+msgid "Color Scheme"
+msgstr "Түс схемасы"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:194
+msgid "Color Scheme Edge Behavior"
+msgstr "Түс схемасының жиек мінез-құлқы"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:180
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:145
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:155
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:171
+msgid "Color Scheme Source"
+msgstr "Түс схемасының көзі"
+
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:191
+msgid "Color Sorting"
+msgstr "Түстерді сұрыптау"
+
+#: ../Pinta.Effects/Effects/InkSketchEffect.cs:150
+msgid "Coloring"
+msgstr "Бояу"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:298
+msgid "Conical Gradient"
+msgstr "Конустық градиент"
+
+#: ../Pinta.Core/Actions/HelpActions.cs:46
+msgid "Contents"
+msgstr "Мазмұны"
+
+#: ../Pinta.Tools/Tools/FloodTool.cs:131
+msgid "Contiguous"
+msgstr "Тұтас"
+
+#: ../Pinta.Effects/Adjustments/BrightnessContrastEffect.cs:90
+#: ../Pinta.Effects/Effects/GlowEffect.cs:83
+msgid "Contrast"
+msgstr "Контраст"
+
+#: ../Pinta.Core/Actions/EditActions.cs:93
+msgid "Copy"
+msgstr "Көшіру"
+
+#: ../Pinta.Core/Actions/EditActions.cs:100
+msgid "Copy Merged"
+msgstr "Біріктірілген көшірме"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:81
+msgid "Copyright"
+msgstr "Авторлық құқық"
+
+#. Translators: Gradient with the colors of blue and pink cotton candy
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:39
+msgid "Cotton Candy"
+msgstr "Мақта кәмпит"
+
+#. Translators: {0} is the name of a layer, and {1} is the path to a .ora file.
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:125
+#, csharp-format
+msgid "Could not import layer \"{0}\" from {1}"
+msgstr "\"{0}\" қабатын {1} ішінен импорттау мүмкін емес"
+
+#: ../Pinta.Core/Extensions/OtherExtensions.cs:166
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:428
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:440
+#, csharp-format
+msgid "Could not open file: {0}"
+msgstr "Файлды ашу мүмкін емес: {0}"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:175
+msgid "Coverage"
+msgstr "Қамту"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:56
+#: ../Pinta.Core/Actions/ImageActions.cs:295
+msgid "Crop to Selection"
+msgstr "Ерекшеленген аймаққа дейін қиып жіберу"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:159
+msgid "Current Palette"
+msgstr "Ағымдағы палитра"
+
+#: ../Pinta.Effects/Effects/TileEffect.cs:247
+msgid "Curved"
+msgstr "Қисық"
+
+#: ../Pinta.Effects/Adjustments/CurvesEffect.cs:28
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:137
+msgid "Curves"
+msgstr "Қисықтар"
+
+#. Translators: Background option for the image created at startup, using a chosen color.
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:25
+#: ../Pinta/Dialogs/NewImageDialog.cs:375
+#: ../Pinta/Dialogs/NewImageDialog.cs:430
+#: ../Pinta/Dialogs/NewImageDialog.cs:451
+#: ../Pinta/Dialogs/NewImageDialog.cs:545
+msgid "Custom"
+msgstr "Реттелетін"
+
+#: ../Pinta.Core/Actions/EditActions.cs:86
+#: ../Pinta.Core/Actions/EditActions.cs:369
+msgid "Cut"
+msgstr "Қиып алу"
+
+#. Translators: This refers to using a dark variant of the color scheme.
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:10
+msgid "Dark"
+msgstr "Қараңғы"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:38
+msgid "Darken"
+msgstr "Қараңғылату"
+
+#: ../Pinta.Tools/Dashes/DashPatternBox.cs:59
+msgid "Dash"
+msgstr "Штрих"
+
+#. Translators: This refers to using the system default color scheme.
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:5
+msgid "Default"
+msgstr "Бастапқы"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:68
+#: ../Pinta.Core/Actions/LayerActions.cs:382
+msgid "Delete Layer"
+msgstr "Қабатты өшіру"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:690
+msgid "Deleted"
+msgstr "Өшірілді"
+
+#. Translators: This refers to an image distortion that creates small, random warps or distortions in the image, like tiny dents, bumps, or waves
+#: ../Pinta.Effects/Effects/DentsEffect.cs:49
+msgid "Dents"
+msgstr "Ойықтар"
+
+#: ../Pinta.Core/Actions/EditActions.cs:384
+msgid "Deselect"
+msgstr "Ерекшелеуді алып тастау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:164
+msgid "Deselect All"
+msgstr "Барлығын алып тастау"
+
+#: ../Pinta/Dialogs/ErrorDialog.cs:66
+msgid "Details"
+msgstr "Толығырақ"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:36
+msgid "Difference"
+msgstr "Айырмашылық"
+
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:130
+msgid "Diffusion"
+msgstr "Диффузия"
+
+#: ../Pinta.Effects/Effects/FragmentEffect.cs:128
+#: ../Pinta.Effects/Effects/MotionBlurEffect.cs:150
+msgid "Distance"
+msgstr "Қашықтық"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:153
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:184
+msgid "Distance Metric"
+msgstr "Қашықтық метрикасы"
+
+#: ../Pinta.Effects/Effects/BulgeEffect.cs:27
+#: ../Pinta.Effects/Effects/DentsEffect.cs:52
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:27
+#: ../Pinta.Effects/Effects/PixelateEffect.cs:29
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:32
+#: ../Pinta.Effects/Effects/TileEffect.cs:34
+#: ../Pinta.Effects/Effects/TwistEffect.cs:33
+msgid "Distort"
+msgstr "Бұрмалау"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:14
+msgid "Dithering"
+msgstr "Түстерді жақындату"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:216
+msgid "Do not switch tool"
+msgstr "Сайманды ауыстырмау"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:4
+msgid "Download size"
+msgstr "Жүктеп алу өлшемі"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:75
+#: ../Pinta.Core/Actions/LayerActions.cs:369
+msgid "Duplicate Layer"
+msgstr "Қабаттың көшірмесін жасау"
+
+#: ../xdg/com.github.PintaProject.Pinta.desktop.in.h:2
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:69
+msgid "Easily create and edit images"
+msgstr "Суреттерді оңай жасау және түзету"
+
+#: ../Pinta.Effects/Effects/DentsEffect.cs:162
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:99
+#: ../Pinta.Effects/Effects/TileEffect.cs:237
+#: ../Pinta.Effects/Effects/TwistEffect.cs:232 Polar Inversion dialog
+msgid "Edge Behavior"
+msgstr "Жиек мінез-құлқы"
+
+#: ../Pinta.Effects/Effects/EdgeDetectEffect.cs:26
+msgid "Edge Detect"
+msgstr "Жиектерді анықтау"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:101
+msgid "Edit"
+msgstr "Түзету"
+
+#: ../Pinta/MainWindow.cs:395
+msgid "Effe_cts"
+msgstr "Әс_ерлер"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:105
+#: ../Pinta/MainWindow.cs:455
+msgid "Effects"
+msgstr "Әсерлер"
+
+#. Translators: Gradient that starts out white, like the the inner part of a spark, and goes through progressively dark shades of blue until it reaches black, and finally transparent, blending with the background
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:43
+msgid "Electric"
+msgstr "Электрлік"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:276
+#: ../Pinta.Tools/Editable/EditEngines/EllipseEditEngine.cs:36
+#: ../Pinta.Tools/Tools/EllipseTool.cs:43
+msgid "Ellipse"
+msgstr "Эллипс"
+
+#: ../Pinta.Tools/Tools/EllipseSelectTool.cs:39
+msgid "Ellipse Select"
+msgstr "Эллипс түрінде ерекшелеу"
+
+#: ../Pinta.Effects/Effects/EmbossEffect.cs:26
+msgid "Emboss"
+msgstr "Бедер"
+
+#: ../Pinta/Main.cs:71
+msgid "Enable additional logging or behavior changes for debugging"
+msgstr ""
+"Мәселелерді шешу үшін қосымша логтауды немесе мінез-құлық өзгерістерін іске "
+"қосу"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:15
+msgid ""
+"Enables a \"marching ants\" effect to improve the selection's visibility. "
+"Disable to reduce CPU usage."
+msgstr ""
+"Таңдаудың көрінуін жақсарту үшін «жүгіретін құмырсқалар» эффектісін іске "
+"қосады. CPU пайдалануын азайту үшін сөндіріңіз."
+
+#: ../Pinta.Core/Actions/EditActions.cs:129
+#: ../Pinta.Core/Actions/EditActions.cs:370
+msgid "Erase Selection"
+msgstr "Ерекшелеуді өшіру"
+
+#: ../Pinta.Tools/Tools/EraserTool.cs:62
+msgid "Eraser"
+msgstr "Өшіргіш"
+
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:126
+msgid "Error"
+msgstr "Қате"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:168
+msgid "Error Diffusion Method"
+msgstr "Қате диффузиясының әдісі"
+
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:46
+msgid "Exclude (-) (Right Click)"
+msgstr "Алып тастау (-) (Оң жақ шерту)"
+
+#. Translators: This refers to expanding the canvas size when pasting a larger image.
+#: ../Pinta/Actions/Edit/PasteAction.cs:256
+msgid "Expand"
+msgstr "Жайып жіберу"
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:294
+msgid "Extension packages"
+msgstr "Кеңейту дестелері"
+
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:143
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:156
+msgid "Factor"
+msgstr "Фактор"
+
+#: ../Pinta/Actions/File/NewScreenshotAction.cs:86
+msgid "Failed to access XDG Desktop Portals"
+msgstr "XDG Desktop Portals жүйесіне қол жеткізу сәтсіз аяқталды"
+
+#: ../Pinta/MainWindow.cs:323
+msgid "Failed to initialize add-in"
+msgstr "Қосымшаны инициализациялау сәтсіз аяқталды"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:215
+msgid "Failed to load extension package"
+msgstr "Кеңейту дестесін жүктеу сәтсіз аяқталды"
+
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:460
+msgid "Failed to open image"
+msgstr "Суретті ашу сәтсіз аяқталды"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:236
+msgid "Failed to save image"
+msgstr "Суретті сақтау сәтсіз аяқталды"
+
+#: ../Pinta/Actions/File/NewScreenshotAction.cs:85
+#: ../Pinta/Actions/File/NewScreenshotAction.cs:110
+msgid "Failed to take screenshot"
+msgstr "Скриншот түсіру сәтсіз аяқталды"
+
+#: ../Pinta.Effects/Effects/FeatherEffect.cs:175
+msgid "Feather Canvas Edge"
+msgstr "Кенеп жиегін жұмсарту"
+
+#: ../Pinta.Effects/Effects/FeatherEffect.cs:18
+msgid "Feather Object"
+msgstr "Объектіні жұмсарту"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:100
+msgid "File"
+msgstr "Файл"
+
+#: ../Pinta.Core/Actions/HelpActions.cs:59
+msgid "File a Bug"
+msgstr "Қате туралы хабарлау"
+
+#: ../Pinta/Main.cs:66
+msgid "Files to open"
+msgstr "Ашылатын файлдар"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:407
+msgid "Fill Background"
+msgstr "Фонды бояу"
+
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:221
+msgid "Fill Object Background"
+msgstr "Объект фонын бояу"
+
+#: ../Pinta.Core/Actions/EditActions.cs:136
+#: ../Pinta.Core/Actions/EditActions.cs:322
+msgid "Fill Selection"
+msgstr "Ерекшелеуді бояу"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:337
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:226
+msgid "Fill Shape"
+msgstr "Пішінді бояу"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:327
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:219
+msgid "Fill Style"
+msgstr "Бояу стилі"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:338
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:227
+msgid "Fill and Outline Shape"
+msgstr "Пішінді бояу және контурын сызу"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:1117
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:1403
+#: ../Pinta.Tools/Tools/GradientTool.cs:186
+msgid "Finalized"
+msgstr "Аяқталды"
+
+#: ../Pinta.Core/HistoryItems/FinishPixelsHistoryItem.cs:41
+msgid "Finish Pixels"
+msgstr "Пиксельдерді аяқтау"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:117
+#: ../Pinta.Core/Actions/ImageActions.cs:221
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:279
+msgid "Flatten"
+msgstr "Қабаттарды біріктіру"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:275
+msgid "Flattening the image will merge all layers into a single layer."
+msgstr "Суретті біріктіру барлық қабаттарды бір қабатқа жинақтайды."
+
+#: ../Pinta.Core/Actions/ImageActions.cs:84
+#: ../Pinta.Core/Actions/LayerActions.cs:95
+msgid "Flip Horizontal"
+msgstr "Горизонталды айналдыру"
+
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:51
+msgid "Flip Image Horizontal"
+msgstr "Суретті горизонталды айналдыру"
+
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:55
+msgid "Flip Image Vertical"
+msgstr "Суретті вертикалды айналдыру"
+
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:76
+msgid "Flip Layer Horizontal"
+msgstr "Қабатты горизонталды айналдыру"
+
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:80
+msgid "Flip Layer Vertical"
+msgstr "Қабатты вертикалды айналдыру"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:90
+#: ../Pinta.Core/Actions/LayerActions.cs:102
+msgid "Flip Vertical"
+msgstr "Вертикалды айналдыру"
+
+#: ../Pinta.Tools/Tools/FloodTool.cs:121
+msgid "Flood Mode"
+msgstr "Толтыру режимі"
+
+#. Translators: Image dithering matrix named after Robert W. Floyd and Louis Steinberg
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:40
+msgid "Floyd-Steinberg"
+msgstr "Флойд-Стейнберг"
+
+#. Translators: Image dithering matrix named after Robert W. Floyd and Louis Steinberg. Some software may use it and call it Floyd-Steinberg, but it's not the actual Floyd-Steinberg matrix
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:44
+msgid "Floyd-Steinberg Lite"
+msgstr "Флойд-Стейнберг (жеңіл)"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:149
+msgid "Font"
+msgstr "Қаріп"
+
+#: ../Pinta.Effects/Effects/FragmentEffect.cs:27
+msgid "Fragment"
+msgstr "Фрагмент"
+
+#: ../Pinta.Effects/Effects/FragmentEffect.cs:124
+msgid "Fragments"
+msgstr "Фрагменттер"
+
+#: ../Pinta.Tools/Tools/LassoSelectTool.cs:220
+msgid "Freeform"
+msgstr "Еркін"
+
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:48
+msgid "Freeform Shape"
+msgstr "Еркін пішін"
+
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:23
+msgid "Frosted Glass"
+msgstr "Күңгірт шыны"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:152
+msgid "Fullscreen"
+msgstr "Толық экран"
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:103
+msgid "Gallery"
+msgstr "Галерея"
+
+#: ../Pinta.Effects/Effects/GaussianBlurEffect.cs:24
+msgid "Gaussian Blur"
+msgstr "Гаусс бұлыңғырлауы"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:1
+msgid "General"
+msgstr "Жалпы"
+
+#: ../Pinta.Tools/Tools/FloodTool.cs:132
+msgid "Global"
+msgstr "Глобалды"
+
+#: ../Pinta.Effects/Effects/GlowEffect.cs:26
+msgid "Glow"
+msgstr "Жылтырау"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:60
+#: ../Pinta.Tools/Tools/GradientTool.cs:288
+msgid "Gradient"
+msgstr "Градиент"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:127
+msgid "Gradient Created"
+msgstr "Градиент жасалды"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:128
+msgid "Gradient Modified"
+msgstr "Градиент өзгертілді"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:90
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:117
+#: ../Pinta.Effects/Dialogs/Effects.PosterizeDialog.cs:63
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:369
+msgid "Green"
+msgstr "Жасыл"
+
+#: ../Pinta.Tools/Brushes/GridBrush.cs:36
+msgid "Grid"
+msgstr "Тор"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:41
+msgid "Hard Light"
+msgstr "Қатты жарық"
+
+#. Translators: 'Heavy' (900) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:314
+msgid "Heavy"
+msgstr "Ауыр"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:18
+msgid "Height"
+msgstr "Биіктігі"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:99
+#: ../Pinta/Dialogs/NewImageDialog.cs:348
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:87
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:126
+msgid "Height:"
+msgstr "Биіктігі:"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:107
+msgid "Help"
+msgstr "Көмек"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:304
+msgid "Hex"
+msgstr "Hex"
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:99
+#: ../Pinta/Actions/Layers/LayerPropertiesAction.cs:113
+msgid "Hide Layer"
+msgstr "Қабатты жасыру"
+
+#: ../Pinta.Effects/Effects/RedEyeRemoveEffect.cs:58
+msgid "Hint: For best results, first use selection tools to select each eye."
+msgstr ""
+"Кеңес: Ең жақсы нәтиже алу үшін әуелі ерекшелеу саймандарымен әр көзді жеке "
+"таңдаңыз."
+
+#: ../Pinta/Pads/HistoryPad.cs:49
+msgid "History"
+msgstr "Тарих"
+
+#. Translators: Horizontal color sorting with blue (B) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:237
+msgid "Horizontal blue (B)"
+msgstr "Горизонталды көк (B)"
+
+#. Translators: Horizontal color sorting with green (G) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:240
+msgid "Horizontal green (G)"
+msgstr "Горизонталды жасыл (G)"
+
+#. Translators: Horizontal color sorting with red (R) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:243
+msgid "Horizontal red (R)"
+msgstr "Горизонталды қызыл (R)"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:45
+#: ../Pinta.Effects/Adjustments/HueSaturationEffect.cs:61
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:364
+msgid "Hue"
+msgstr "Түс реңі"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:210
+msgid "Hue & Sat"
+msgstr "Рең және қанықтылық"
+
+#: ../Pinta.Effects/Adjustments/HueSaturationEffect.cs:23
+msgid "Hue / Saturation"
+msgstr "Түс реңі / Қанықтылық"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:228
+msgid "ICO files can not be larger than 256 x 256 pixels."
+msgstr "ICO файлдары 256 x 256 пиксельден үлкен болмауы керек."
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:195
+msgid "If enabled, the Value component is applied to the color wheel."
+msgstr "Егер қосылса, Мән компоненті түстер дөңгелегіне қолданылады."
+
+#: ../Pinta/Actions/File/CloseDocumentAction.cs:75
+msgid "If you don't save, all changes will be permanently lost."
+msgstr "Сақтамасаңыз, барлық өзгерістер біржола жоғалады."
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:254
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:103
+#: ../Pinta/MainWindow.cs:465
+msgid "Image"
+msgstr "Сурет"
+
+#: ../xdg/com.github.PintaProject.Pinta.desktop.in.h:3
+msgid "Image Editor"
+msgstr "Сурет редакторы"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:110
+msgid "Image Tabs"
+msgstr "Сурет беттері"
+
+#: ../Pinta/Actions/Edit/PasteAction.cs:236
+msgid "Image cannot be pasted"
+msgstr "Суретті кірістіру мүмкін емес"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:213
+#: ../Pinta/Actions/File/OpenDocumentAction.cs:111
+msgid "Image files"
+msgstr "Сурет файлдары"
+
+#: ../Pinta/Actions/Edit/PasteAction.cs:243
+msgid "Image larger than canvas"
+msgstr "Сурет кенептен үлкен"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:227
+msgid "Image too large"
+msgstr "Сурет тым үлкен"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:260
+msgid "Import From File"
+msgstr "Файлдан импорттау"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:89
+msgid "Import from File..."
+msgstr "Файлдан импорттау..."
+
+#: ../Pinta.Tools/Tools/LassoSelectTool.cs:57
+msgid ""
+"In Freeform mode, click and drag to draw the outline for a selection area.\n"
+"\n"
+"In Polygon mode, click and drag to add a new point to the selection.\n"
+"Press Enter to finish the selection.\n"
+"Press Backspace to delete the last point."
+msgstr ""
+"Еркін режимде ерекшелеу аймағының контурын салу үшін шертіп, тартыңыз.\n"
+"\n"
+"Көпбұрыш режимінде ерекшелеуге жаңа нүкте қосу үшін шертіп, тартыңыз.\n"
+"Ерекшелеуді аяқтау үшін Enter басыңыз.\n"
+"Соңғы нүктені өшіру үшін Backspace басыңыз."
+
+#: ../Pinta.Core/Actions/ViewActions.cs:214
+msgid "Inches"
+msgstr "Дюймдер"
+
+#: ../Pinta.Effects/Effects/InkSketchEffect.cs:146
+msgid "Ink Outline"
+msgstr "Сия контуры"
+
+#: ../Pinta.Effects/Effects/InkSketchEffect.cs:35
+msgid "Ink Sketch"
+msgstr "Сия нобайы"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:286
+msgid "Input"
+msgstr "Кіріс"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:285
+msgid "Input Histogram"
+msgstr "Кіріс гистограммасы"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:129
+#: ../Pinta.Gui.Addins/InstallDialog.cs:263
+msgid "Install"
+msgstr "Орнату"
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:268
+msgid "Install Extension Package"
+msgstr "Кеңейту дестесін орнату"
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:127
+msgid "Install from file..."
+msgstr "Файлдан орнату..."
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:6
+msgid "Install..."
+msgstr "Орнату..."
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:104
+msgid "Installed"
+msgstr "Орнатылған"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:167
+#: ../Pinta.Effects/Effects/OutlineEdgeEffect.cs:137
+#: ../Pinta.Effects/Effects/TileEffect.cs:230
+msgid "Intensity"
+msgstr "Қарқындылық"
+
+#. Translators: {0} is 'Alt', or a platform-specific key such as 'Option' on macOS.
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:50
+#, csharp-format
+msgid "Intersect ({0} + Left Click)"
+msgstr "Қиылысу ({0} + Сол жақ шерту)"
+
+#: ../Pinta.Effects/Adjustments/InvertColorsEffect.cs:29
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:185
+msgid "Invert Colors"
+msgstr "Түстерді инверсиялау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:143
+#: ../Pinta.Core/Actions/EditActions.cs:641
+msgid "Invert Selection"
+msgstr "Ерекшелеуді инверсиялау"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:334
+msgid "Italic"
+msgstr "Көлбеу"
+
+#: ../Pinta/Dialogs/JpegCompressionDialog.cs:48
+msgid "JPEG Quality"
+msgstr "JPEG сапасы"
+
+#. Translators: Image dithering matrix named after J. F. Jarvis, C. N. Judice, and W. H. Ninke
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:36
+msgid "Jarvis-Judice-Ninke"
+msgstr "Джарвис-Джудис-Нинке"
+
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:26
+msgid "Julia Fractal"
+msgstr "Жюлиа фракталы"
+
+#: ../Pinta.Core/Actions/AppActions.cs:55
+msgid "Keyboard Shortcuts"
+msgstr "Пернетақта жарлықтары"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:315
+msgid "Landscape"
+msgstr "Альбомдық"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:3
+msgid "Language"
+msgstr "Тіл"
+
+#: ../Pinta.Tools/Tools/LassoSelectTool.cs:213
+msgid "Lasso Mode"
+msgstr "Лассо режимі"
+
+#: ../Pinta.Tools/Tools/LassoSelectTool.cs:55
+msgid "Lasso Select"
+msgstr "Лассомен ерекшелеу"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:253
+msgid "Layer"
+msgstr "Қабат"
+
+#: ../Pinta/Actions/Layers/LayerPropertiesAction.cs:101
+msgid "Layer Opacity"
+msgstr "Қабат мөлдірсіздігі"
+
+#: ../Pinta/Actions/Layers/LayerPropertiesAction.cs:119
+#: ../Pinta/Dialogs/LayerPropertiesDialog.cs:119
+msgid "Layer Properties"
+msgstr "Қабат қасиеттері"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:127
+msgid "Layer Properties..."
+msgstr "Қабат қасиеттері..."
+
+#. Translators: {0} is a unique id for new layers, e.g. "Layer 2".
+#: ../Pinta.Core/Classes/DocumentLayers.cs:131
+#, csharp-format
+msgid "Layer {0}"
+msgstr "Қабат {0}"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:97
+#: ../Pinta/Pads/LayersPad.cs:49
+msgid "Layers"
+msgstr "Қабаттар"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:360
+msgid "Left Align"
+msgstr "Сол жаққа туралау"
+
+#: ../Pinta.Tools/Tools/MoveSelectedTool.cs:49
+#, csharp-format
+msgid ""
+"Left click and drag the selection to move selected content.\n"
+"Hold {0} to scale instead of move.\n"
+"Right click and drag the selection to rotate selected content.\n"
+"Hold Shift to rotate in steps.\n"
+"Use arrow keys to move selected content by a single pixel."
+msgstr ""
+"Таңдалған мазмұнды жылжыту үшін сол жақ батырмамен шертіп, тартыңыз.\n"
+"Жылжыту орнына масштабтау үшін {0} басып тұрыңыз.\n"
+"Таңдалған мазмұнды айналдыру үшін оң жақ батырмамен шертіп, тартыңыз.\n"
+"Қадамдармен айналдыру үшін Shift басып тұрыңыз.\n"
+"Таңдалған мазмұнды бір пиксельге жылжыту үшін бағыттауыш пернелерді "
+"пайдаланыңыз."
+
+#: ../Pinta.Tools/Tools/MoveSelectionTool.cs:50
+#, csharp-format
+msgid ""
+"Left click and drag the selection to move selection outline.\n"
+"Hold {0} to scale instead of move.\n"
+"Right click and drag the selection to rotate selection outline.\n"
+"Hold Shift to rotate in steps.\n"
+"Use arrow keys to move selection outline by a single pixel."
+msgstr ""
+"Ерекшелеу контурын жылжыту үшін сол жақ батырмамен шертіп, тартыңыз.\n"
+"Жылжыту орнына масштабтау үшін {0} басып тұрыңыз.\n"
+"Ерекшелеу контурын айналдыру үшін оң жақ батырмамен шертіп, тартыңыз.\n"
+"Қадамдармен айналдыру үшін Shift басып тұрыңыз.\n"
+"Ерекшелеу контурын бір пиксельге жылжыту үшін бағыттауыш пернелерді "
+"пайдаланыңыз."
+
+#. Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+#: ../Pinta.Tools/Tools/ShapeTool.cs:50
+#, csharp-format
+msgid ""
+"Left click to draw a shape with the primary color.\n"
+"Left click on a shape to add a control point.\n"
+"Left click on a control point and drag to move it.\n"
+"Right click on a control point and drag to change its tension.\n"
+"Hold Shift to snap to angles.\n"
+"Use arrow keys to move the selected control point.\n"
+"Press {0} + left/right arrows to select control points by order.\n"
+"Press Delete to delete the selected control point.\n"
+"Press Space to add a new control point at the mouse position.\n"
+"Hold {0} while pressing Space to create the control point at the exact same "
+"position.\n"
+"Hold {0} while left clicking on a control point to create a new shape at the "
+"exact same position.\n"
+"Press Enter to finalize the shape."
+msgstr ""
+"Негізгі түспен пішін салу үшін сол жақпен шертіңіз.\n"
+"Басқару нүктесін қосу үшін пішінді сол жақпен шертіңіз.\n"
+"Басқару нүктесін жылжыту үшін оны сол жақпен шертіп, тартыңыз.\n"
+"Керілуді өзгерту үшін басқару нүктесін оң жақпен шертіп, тартыңыз.\n"
+"Бұрыштарға бекіту үшін Shift басып тұрыңыз.\n"
+"Таңдалған басқару нүктесін жылжыту үшін бағыттауыш пернелерді пайдаланыңыз.\n"
+"Басқару нүктелерін ретімен таңдау үшін {0} + сол/оң жақ бағыттауыштарды "
+"басыңыз.\n"
+"Таңдалған басқару нүктесін өшіру үшін Delete басыңыз.\n"
+"Курсор тұрған жерге жаңа басқару нүктесін қосу үшін бос орынды басыңыз.\n"
+"Нақты сол орында басқару нүктесін жасау үшін {0} пернесімен бірге бос орынды "
+"басыңыз.\n"
+"Нақты сол орында жаңа пішін жасау үшін {0} пернесімен бірге басқару нүктесін "
+"сол жақпен шертіңіз.\n"
+"Пішінді аяқтау үшін Enter басыңыз."
+
+#: ../Pinta.Tools/Tools/PencilTool.cs:51
+msgid ""
+"Left click to draw freeform one-pixel wide lines with the primary color.\n"
+"Right click to use the secondary color."
+msgstr ""
+"Негізгі түспен еркін бір пиксельдік сызықтар салу үшін сол жақпен шертіңіз.\n"
+"Қосымша түсті пайдалану үшін оң жақпен шертіңіз."
+
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:50
+#: ../Pinta.Tools/Tools/PaintBrushTool.cs:82
+msgid ""
+"Left click to draw with primary color, right click to draw with secondary "
+"color."
+msgstr ""
+"Негізгі түспен салу үшін сол жақпен, қосымша түспен салу үшін оң жақпен "
+"шертіңіз."
+
+#: ../Pinta.Tools/Tools/EraserTool.cs:68
+msgid ""
+"Left click to erase to transparent, right click to erase to secondary color. "
+msgstr ""
+"Мөлдір етіп өшіру үшін сол жақпен, қосымша түспен өшіру үшін оң жақпен "
+"шертіңіз. "
+
+#: ../Pinta.Tools/Tools/PaintBucketTool.cs:47
+msgid ""
+"Left click to fill a region with the primary color, right click to fill with "
+"the secondary color.\n"
+"Hold Shift to use Global mode."
+msgstr ""
+"Аймақты негізгі түспен толтыру үшін сол жақпен, ал қосымша түспен толтыру "
+"үшін оң жақпен шертіңіз.\n"
+"Глобалды режимді пайдалану үшін Shift пернесін басып тұрыңыз."
+
+#: ../Pinta.Tools/Tools/TextTool.cs:95
+msgid ""
+"Left click to place cursor, then type desired text. Text color is primary "
+"color."
+msgstr ""
+"Курсорды қою үшін сол жақпен шертіп, мәтінді теріңіз. Мәтін түсі — негізгі "
+"түс."
+
+#: ../Pinta.Tools/Tools/RecolorTool.cs:58
+msgid ""
+"Left click to replace the secondary color with the primary color.\n"
+"Right click to reverse."
+msgstr ""
+"Қосымша түсті негізгі түспен алмастыру үшін сол жақпен шертіңіз.\n"
+"Керісінше орындау үшін оң жақпен шертіңіз."
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:59
+msgid ""
+"Left click to set primary color.\n"
+"Right click to set secondary color."
+msgstr ""
+"Негізгі түсті орнату үшін сол жақпен шертіңіз.\n"
+"Қосымша түсті орнату үшін оң жақпен шертіңіз."
+
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:339
+msgid "Left click to set primary color. Right click to set secondary color."
+msgstr ""
+"Негізгі түсті орнату үшін сол жақпен шертіңіз. Қосымша түсті орнату үшін оң "
+"жақпен шертіңіз."
+
+#. Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:331
+#, csharp-format
+msgid ""
+"Left click to set primary color. Right click to set secondary color. Middle "
+"click or press {0} and left click to choose palette color."
+msgstr ""
+"Негізгі түсті орнату үшін сол жақпен шертіңіз. Қосымша түсті орнату үшін оң "
+"жақпен шертіңіз. Палитра түсін таңдау үшін ортаңғы батырманы немесе {0} мен "
+"сол жақ батырманы басыңыз."
+
+#: ../Pinta.Tools/Tools/ZoomTool.cs:59
+msgid ""
+"Left click to zoom in.\n"
+"Right click to zoom out.\n"
+"Click and drag to zoom in selection."
+msgstr ""
+"Үлкейту үшін сол жақпен шертіңіз.\n"
+"Кішірейту үшін оң жақпен шертіңіз.\n"
+"Ерекшелеуді үлкейту үшін шертіп, тартыңыз."
+
+#: ../Pinta.Tools/Editable/EditEngines/ArrowedEditEngine.cs:331
+msgid "Length"
+msgstr "Ұзындығы"
+
+#: ../Pinta.Effects/Adjustments/LevelsEffect.cs:23
+msgid "Levels"
+msgstr "Деңгейлер"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:263
+msgid "Levels Adjustment"
+msgstr "Деңгейлерді түзету"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:90
+msgid "License"
+msgstr "Лицензия"
+
+#. Translators: This refers to using a light variant of the color scheme.
+#. Translators: 'Light' (300) refers to the font-weight text property
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:8
+#: ../Pinta.Tools/Tools/TextTool.cs:266
+msgid "Light"
+msgstr "Жеңіл"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:37
+msgid "Lighten"
+msgstr "Жарықтандыру"
+
+#: ../Pinta.Effects/Effects/SoftenPortraitEffect.cs:129
+msgid "Lighting"
+msgstr "Жарықтандыру"
+
+#: ../Pinta.Effects/Adjustments/HueSaturationEffect.cs:67
+msgid "Lightness"
+msgstr "Ақшылдық"
+
+#. Translators: Gradient with a citrusy vibe that starts out white, goes through light yellow, several shades of green, and then transparent, blending with the background
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:47
+msgid "Lime Lemon"
+msgstr "Лайм лимон"
+
+#: ../Pinta.Tools/Tools/LineCurveTool.cs:42
+msgid "Line/Curve"
+msgstr "Сызық/Қисық"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:296
+msgid "Linear Diamond Gradient"
+msgstr "Сызықтық ромбтық градиент"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:294
+msgid "Linear Gradient"
+msgstr "Сызықтық градиент"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:295
+msgid "Linear Reflected Gradient"
+msgstr "Сызықтық шағылысқан градиент"
+
+#: ../Pinta.Effects/Dialogs/Effects.PosterizeDialog.cs:92
+msgid "Linked"
+msgstr "Байланыстырылған"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:44
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:174
+msgid "Luminosity"
+msgstr "Жарықтылық"
+
+#: ../Pinta.Tools/Tools/MagicWandTool.cs:54
+msgid "Magic Wand Select"
+msgstr "Сиқырлы таяқшамен ерекшелеу"
+
+#: ../Pinta/MainWindow.cs:450
+msgid "Main Menu"
+msgstr "Бас мәзір"
+
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:112
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:75
+msgid "Maintain aspect ratio"
+msgstr "Пропорцияларды сақтау"
+
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:26
+msgid "Mandelbrot Fractal"
+msgstr "Мандельброт фракталы"
+
+#. Translators: Gradient with bright, high-energy, and otherworldly tones of blue, purple, and yellow, along with a dark red that gives off the appearance of burning
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:51
+msgid "Martian Lava"
+msgstr "Марстық лава"
+
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:122
+msgid "Maximum Scatter Radius"
+msgstr "Максималды шашырату радиусы"
+
+#: ../Pinta.Tools/Brushes/SplatterBrush.cs:65
+msgid "Maximum Size"
+msgstr "Максималды өлшем"
+
+#: ../Pinta.Effects/Effects/MedianEffect.cs:23
+msgid "Median"
+msgstr "Медиана"
+
+#. Translators: 'Medium' (500) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:290
+msgid "Medium"
+msgstr "Орташа"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:82
+#: ../Pinta.Core/Actions/LayerActions.cs:335
+msgid "Merge Layer Down"
+msgstr "Қабатты төмен біріктіру"
+
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:126
+msgid "Minimum Scatter Radius"
+msgstr "Минималды шашырату радиусы"
+
+#: ../Pinta.Tools/Brushes/SplatterBrush.cs:56
+msgid "Minimum Size"
+msgstr "Минималды өлшем"
+
+#. Translators: 'Miter Join' refers to the Cairo.LineJoin property
+#: ../Pinta.Tools/Tools/TextTool.cs:446
+msgid "Miter Join"
+msgstr "Бұрыштық бірігу"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:322
+msgid "Mode"
+msgstr "Режим"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:934
+msgid "Modified"
+msgstr "Өзгертілді"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:8
+msgid "More Information..."
+msgstr "Толығырақ ақпарат..."
+
+#: ../Pinta.Effects/Effects/MotionBlurEffect.cs:27
+msgid "Motion Blur"
+msgstr "Қозғалыстағы бұлыңғырлау"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:121
+#: ../Pinta.Core/Actions/LayerActions.cs:316
+msgid "Move Layer Down"
+msgstr "Қабатты төмен жылжыту"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:115
+#: ../Pinta.Core/Actions/LayerActions.cs:300
+msgid "Move Layer Up"
+msgstr "Қабатты жоғары жылжыту"
+
+#: ../Pinta.Tools/Tools/MoveSelectedTool.cs:45
+msgid "Move Selected Pixels"
+msgstr "Таңдалған пиксельдерді жылжыту"
+
+#: ../Pinta.Tools/Tools/MoveSelectionTool.cs:46
+msgid "Move Selection"
+msgstr "Ерекшелеуді жылжыту"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:32
+msgid "Multiply"
+msgstr "Көбейту"
+
+#: ../Pinta/Dialogs/LayerPropertiesDialog.cs:61
+msgid "Name:"
+msgstr "Аты:"
+
+#: ../Pinta.Core/Enumerations/ResamplingMode.cs:23
+msgid "Nearest Neighbor"
+msgstr "Ең жақын көрші"
+
+#: ../Pinta.Core/Actions/FileActions.cs:63
+msgid "New"
+msgstr "Жаңа"
+
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:139
+#: ../Pinta/Dialogs/NewImageDialog.cs:194
+msgid "New Image"
+msgstr "Жаңа сурет"
+
+#: ../Pinta.Core/Actions/FileActions.cs:67
+msgid "New Screenshot..."
+msgstr "Жаңа скриншот..."
+
+#: ../Pinta/Actions/Edit/ResizePaletteAction.cs:71
+msgid "New palette size:"
+msgstr "Палитраның жаңа өлшемі:"
+
+#: ../Pinta.Core/Actions/FileActions.cs:59
+msgid "New..."
+msgstr "Жаңа..."
+
+#: ../Pinta.Gui.Addins/AddinListView.cs:60
+msgid "No Items Found"
+msgstr "Ешқандай элемент табылмады"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:28
+#: ../Pinta.Effects/Effects/MedianEffect.cs:27
+#: ../Pinta.Effects/Effects/ReduceNoiseEffect.cs:32
+msgid "Noise"
+msgstr "Шу"
+
+#. Translators: 'Normal' refers to the font-variant text property
+#. Translators: 'Normal' (400) refers to the font-weight text property
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:31
+#: ../Pinta.Tools/Brushes/PlainBrush.cs:41
+#: ../Pinta.Tools/Tools/EraserTool.cs:336 ../Pinta.Tools/Tools/TextTool.cs:182
+#: ../Pinta.Tools/Tools/TextTool.cs:284 ../Pinta.Tools/Tools/TextTool.cs:404
+msgid "Normal"
+msgstr "Қалыпты"
+
+#: ../Pinta.Core/Classes/BaseTool.cs:341
+msgid "Normal Blending"
+msgstr "Қалыпты араластыру"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:97
+msgid "Normal Size"
+msgstr "Қалыпты өлшем"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:405
+msgid "Normal and Outline"
+msgstr "Қалыпты және контур"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:172
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:187
+msgid "Number of Cells"
+msgstr "Ұяшықтар саны"
+
+#: ../Pinta/Main.cs:60
+msgid "Number of threads to use for rendering"
+msgstr "Рендеринг үшін пайдаланылатын ағындар саны"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:493
+msgid "OK"
+msgstr "ОК"
+
+#: ../Pinta.Effects/Effects/AlignObjectEffect.cs:14
+#: ../Pinta.Effects/Effects/FeatherEffect.cs:22
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:22
+msgid "Object"
+msgstr "Объект"
+
+#: ../Pinta.Effects/Effects/BulgeEffect.cs:120
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:139
+#: ../Pinta.Effects/Effects/VignetteEffect.cs:133
+#: ../Pinta.Effects/Effects/ZoomBlurEffect.cs:140
+#: ../Pinta/Dialogs/OffsetSelectionDialog.cs:60
+msgid "Offset"
+msgstr "Ығысу"
+
+#: ../Pinta.Core/Actions/EditActions.cs:150
+#: ../Pinta/Actions/Edit/OffsetSelectionAction.cs:79
+#: ../Pinta/Dialogs/OffsetSelectionDialog.cs:52
+msgid "Offset Selection"
+msgstr "Ерекшелеуді ығыстыру"
+
+#: ../Pinta.Effects/Effects/OilPaintingEffect.cs:26
+msgid "Oil Painting"
+msgstr "Майлы бояумен сурет салу"
+
+#: ../Pinta/Dialogs/LayerPropertiesDialog.cs:85
+msgid "Opacity:"
+msgstr "Мөлдірсіздік:"
+
+#: ../Pinta.Core/Actions/FileActions.cs:77
+msgid "Open"
+msgstr "Ашу"
+
+#: ../Pinta.Tools/Editable/EditEngines/LineCurveEditEngine.cs:37
+msgid "Open Curve Shape"
+msgstr "Ашық қисық пішін"
+
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:351
+msgid "Open Image"
+msgstr "Суретті ашу"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:231
+#: ../Pinta/Actions/File/OpenDocumentAction.cs:73
+msgid "Open Image File"
+msgstr "Сурет файлын ашу"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:274
+msgid "Open Line/Curve Series"
+msgstr "Ашық сызықтар/қисықтар сериясы"
+
+#: ../Pinta.Core/Actions/EditActions.cs:521
+msgid "Open Palette File"
+msgstr "Палитра файлын ашу"
+
+#: ../Pinta.Core/Actions/EditActions.cs:171
+#: ../Pinta.Core/Actions/FileActions.cs:73
+msgid "Open..."
+msgstr "Ашу..."
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:331
+msgid "Orientation:"
+msgstr "Бағыты:"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:25
+msgid "Original"
+msgstr "Бастапқы"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:406
+msgid "Outline"
+msgstr "Контур"
+
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:218
+msgid "Outline Border"
+msgstr "Контур жиегі"
+
+#: ../Pinta.Effects/Effects/OutlineEdgeEffect.cs:23
+msgid "Outline Edge"
+msgstr "Жиек контуры"
+
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:18
+msgid "Outline Object"
+msgstr "Объект контуры"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:336
+#: ../Pinta.Tools/Tools/FreeformShapeTool.cs:225
+msgid "Outline Shape"
+msgstr "Пішін контуры"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:353
+#: ../Pinta.Tools/Tools/TextTool.cs:420
+msgid "Outline width"
+msgstr "Контур ені"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:287
+msgid "Output"
+msgstr "Шығыс"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:288
+msgid "Output Histogram"
+msgstr "Шығыс гистограммасы"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:35
+msgid "Overlay"
+msgstr "Қабаттау"
+
+#: ../Pinta.Core/Classes/BaseTool.cs:342
+msgid "Overwrite"
+msgstr "Үстінен жазу"
+
+#: ../Pinta.Tools/Tools/PaintBucketTool.cs:44
+msgid "Paint Bucket"
+msgstr "Бояу құтысы"
+
+#: ../Pinta.Tools/Tools/PaintBrushTool.cs:80
+msgid "Paintbrush"
+msgstr "Қылқалам"
+
+#: ../Pinta.Core/Actions/EditActions.cs:237
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:174
+msgid "Palette"
+msgstr "Палитра"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:171
+msgid "Palette Source"
+msgstr "Палитра көзі"
+
+#: ../Pinta.Core/Actions/EditActions.cs:602
+msgid "Palette files"
+msgstr "Палитра файлдары"
+
+#: ../Pinta.Tools/Tools/PanTool.cs:40
+#: ../Pinta/Actions/Layers/RotateZoomLayerAction.cs:148
+msgid "Pan"
+msgstr "Панорамалау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:107
+#: ../Pinta.Core/HistoryItems/PasteHistoryItem.cs:38
+#: ../Pinta/Actions/Edit/PasteAction.cs:118
+msgid "Paste"
+msgstr "Кірістіру"
+
+#: ../Pinta.Core/Actions/EditActions.cs:122
+msgid "Paste Into New Image"
+msgstr "Жаңа суретке кірістіру"
+
+#: ../Pinta.Core/Actions/EditActions.cs:114
+#: ../Pinta/Actions/Edit/PasteAction.cs:118
+msgid "Paste Into New Layer"
+msgstr "Жаңа қабатқа кірістіру"
+
+#: ../Pinta.Tools/Tools/PencilTool.cs:48
+msgid "Pencil"
+msgstr "Қарындаш"
+
+#: ../Pinta.Effects/Effects/PencilSketchEffect.cs:29
+msgid "Pencil Sketch"
+msgstr "Қарындаш нобайы"
+
+#: ../Pinta.Effects/Effects/PencilSketchEffect.cs:86
+msgid "Pencil Tip Size"
+msgstr "Қарындаш ұшының өлшемі"
+
+#: ../Pinta.Effects/Effects/MedianEffect.cs:63
+msgid "Percentile"
+msgstr "Проценттиль"
+
+#. Translators: 'Petite Caps' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:200
+msgid "Petite Caps"
+msgstr "Кішірек бас әріптер"
+
+#: ../Pinta.Effects/Effects/GlowEffect.cs:30
+#: ../Pinta.Effects/Effects/RedEyeRemoveEffect.cs:27
+#: ../Pinta.Effects/Effects/SharpenEffect.cs:27
+#: ../Pinta.Effects/Effects/SoftenPortraitEffect.cs:58
+#: ../Pinta.Effects/Effects/VignetteEffect.cs:52
+msgid "Photo"
+msgstr "Фото"
+
+#. Translators: Arrangement of points similar to how sunflower seeds are arranged
+#: ../Pinta.Core/Algorithms/SpatialPartition.cs:174
+msgid "Phyllotaxis"
+msgstr "Филлотаксис"
+
+#: ../xdg/com.github.PintaProject.Pinta.desktop.in.h:1
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:65 ../Pinta/Main.cs:75
+#: ../Pinta/MainWindow.cs:57
+msgid "Pinta"
+msgstr "Pinta"
+
+#: ../Pinta/AddinSetupService.cs:66
+msgid "Pinta Community Addins - Cross-Platform"
+msgstr "Pinta қоғамдастығының қосымшалары - Көпплатформалы"
+
+#: ../Pinta/AddinSetupService.cs:62
+msgid "Pinta Community Addins - Platform-Specific"
+msgstr "Pinta қоғамдастығының қосымшалары - Платформаға тән"
+
+#: ../xdg/com.github.PintaProject.Pinta.desktop.in.h:4
+msgid "Pinta Image Editor"
+msgstr "Pinta сурет редакторы"
+
+#: ../Pinta.Core/Actions/HelpActions.cs:53
+msgid "Pinta Website"
+msgstr "Pinta веб-сайты"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:207
+msgid "Pinta does not support saving images in this file format."
+msgstr "Pinta суреттерді бұл файл пішімінде сақтауды қолдамайды."
+
+#: ../xdg/com.github.PintaProject.Pinta.metainfo.xml.in.h:1
+msgid ""
+"Pinta is a image editing, drawing and painting application with a simple yet "
+"powerful interface. Pinta has a wide range of drawing tools, including: "
+"freehand, rectangles, circles and lines. It also has over 35 effects to "
+"apply to your images, and also has the ability to create unlimited layers to "
+"help organize your creativity."
+msgstr ""
+"Pinta — бұл қарапайым, бірақ қуатты интерфейсі бар суреттерді өңдеуге, "
+"салуға және бояуға арналған қолданба. Pinta-да сурет салу саймандарының кең "
+"таңдауы бар, соның ішінде: еркін салу, тіктөртбұрыштар, шеңберлер және "
+"сызықтар. Сондай-ақ суреттеріңізге қолдануға болатын 35-тен астам әсер бар "
+"және шығармашылығыңызды ұйымдастыруға көмектесетін шектеусіз қабаттар жасау "
+"мүмкіндігі бар."
+
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:441
+msgid "Pinta supports the following file formats:"
+msgstr "Pinta келесі файл пішімдерін қолдайды:"
+
+#: ../Pinta.Core/Extensions/OtherExtensions.cs:167
+msgid "Pinta supports the following palette formats:"
+msgstr "Pinta келесі палитра пішімдерін қолдайды:"
+
+#: ../Pinta.Effects/Effects/PixelateEffect.cs:23
+msgid "Pixelate"
+msgstr "Пикселизациялау"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:213
+msgid "Pixels"
+msgstr "Пиксельдер"
+
+#. Translators: Gradient with different shades of brownish yellow
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:55
+msgid "Piña Colada"
+msgstr "Пинья Колада"
+
+#: ../Pinta/Dialogs/PreferencesDialog.cs:204
+msgid "Please restart Pinta for the changes to take effect."
+msgstr "Өзгерістер іске асуы үшін Pinta қолданбасын қайта іске қосыңыз."
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:620
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:823
+msgid "Point Added"
+msgstr "Нүкте қосылды"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:156
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:201
+msgid "Point Arrangement"
+msgstr "Нүктелердің орналасуы"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:169
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:216
+msgid "Point Color"
+msgstr "Нүкте түсі"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:671
+msgid "Point Deleted"
+msgstr "Нүкте өшірілді"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:165
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:211
+msgid "Point Size"
+msgstr "Нүкте өлшемі"
+
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:26
+msgid "Polar Inversion"
+msgstr "Полярлық инверсия"
+
+#: ../Pinta.Tools/Tools/LassoSelectTool.cs:221
+msgid "Polygon"
+msgstr "Көпбұрыш"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:311
+msgid "Portrait"
+msgstr "Портреттік"
+
+#: ../Pinta.Effects/Effects/AlignObjectEffect.cs:129
+msgid "Position"
+msgstr "Орны"
+
+#: ../Pinta.Effects/Adjustments/PosterizeEffect.cs:25
+#: ../Pinta.Effects/Dialogs/Effects.PosterizeDialog.cs:54
+msgid "Posterize"
+msgstr "Постеризация"
+
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:138
+msgid "Power"
+msgstr "Қуат"
+
+#: ../Pinta.Core/Actions/AppActions.cs:49
+msgid "Preferences..."
+msgstr "Баптаулар..."
+
+#. Translators: This refers to preserving the current canvas size when pasting a larger image.
+#: ../Pinta/Actions/Edit/PasteAction.cs:254
+msgid "Preserve"
+msgstr "Сақтау"
+
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:10
+msgid "Preset Gradient"
+msgstr "Дайын градиент"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:156
+msgid "Preset Palettes"
+msgstr "Дайын палитралар"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:356
+msgid "Preset:"
+msgstr "Дайын жиынтық:"
+
+#: ../Pinta.Tools/Tools/BaseBrushTool.cs:49
+#, csharp-format
+msgid "Press {0} to decrease brush width"
+msgstr "Қылқалам енін кішірейту үшін {0} басыңыз"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:240
+#, csharp-format
+msgid "Press {0} to decrease font size"
+msgstr "Қаріп өлшемін кішірейту үшін {0} басыңыз"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:372
+#, csharp-format
+msgid "Press {0} to decrease outline width"
+msgstr "Құрылым енін кішірейту үшін {0} басыңыз"
+
+#: ../Pinta.Tools/Tools/BaseBrushTool.cs:50
+#, csharp-format
+msgid "Press {0} to increase brush width"
+msgstr "Қылқалам енін арттыру үшін {0} басыңыз"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:241
+#, csharp-format
+msgid "Press {0} to increase font size"
+msgstr "Қаріп өлшемін арттыру үшін {0} басыңыз"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:373
+#, csharp-format
+msgid "Press {0} to increase outline width"
+msgstr "Құрылым енін арттыру үшін {0} басыңыз"
+
+#: ../Pinta/Dialogs/NewImageDialog.cs:169
+msgid "Preview"
+msgstr "Алдын ала қарау"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:16
+msgid "Primary"
+msgstr "Негізгі"
+
+#: ../Pinta.Core/Actions/FileActions.cs:102
+msgid "Print"
+msgstr "Басып шығару"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:197
+#: ../Pinta.Effects/Effects/DentsEffect.cs:155
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:147
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:160
+#: ../Pinta.Effects/Effects/PolarInversionEffect.cs:92
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:142
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:220
+msgid "Quality"
+msgstr "Сапасы"
+
+#: ../Pinta/Dialogs/JpegCompressionDialog.cs:40
+msgid "Quality: "
+msgstr "Сапасы: "
+
+#: ../Pinta.Core/Actions/AppActions.cs:60
+msgid "Quit"
+msgstr "Шығу"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:173
+msgid "RGB"
+msgstr "RGB"
+
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:23
+msgid "Radial Blur"
+msgstr "Радиалды бұлыңғырлау"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:297
+msgid "Radial Gradient"
+msgstr "Радиалды градиент"
+
+#: ../Pinta.Effects/Effects/FeatherEffect.cs:167
+#: ../Pinta.Effects/Effects/GaussianBlurEffect.cs:247
+#: ../Pinta.Effects/Effects/GlowEffect.cs:75
+#: ../Pinta.Effects/Effects/MedianEffect.cs:59
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:204
+#: ../Pinta.Effects/Effects/ReduceNoiseEffect.cs:84
+#: ../Pinta.Effects/Effects/UnfocusEffect.cs:88
+#: ../Pinta.Tools/Editable/EditEngines/RoundedLineEditEngine.cs:85
+msgid "Radius"
+msgstr "Радиус"
+
+#. Translators: This refers to how big the radius is as a percentage of the image's dimensions
+#: ../Pinta.Effects/Effects/BulgeEffect.cs:124
+#: ../Pinta.Effects/Effects/TwistEffect.cs:221
+#: ../Pinta.Effects/Effects/VignetteEffect.cs:137
+msgid "Radius Percentage"
+msgstr "Радиус пайызы"
+
+#: ../Pinta.Core/Algorithms/SpatialPartition.cs:166
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:233
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:16
+msgid "Random"
+msgstr "Кездейсоқ"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:187
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:152
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:162
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:178
+msgid "Random Color Scheme Seed"
+msgstr "Түс схемасының кездейсоқ саны"
+
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:198
+msgid "Random Colors"
+msgstr "Кездейсоқ түстер"
+
+#: ../Pinta.Effects/Effects/AddNoiseEffect.cs:179
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:142
+#: ../Pinta.Effects/Effects/DentsEffect.cs:151
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:138
+msgid "Random Noise Seed"
+msgstr "Шудың кездейсоқ саны"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:159
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:204
+msgid "Random Point Locations"
+msgstr "Нүктелердің кездейсоқ орны"
+
+#: ../Pinta.Effects/Effects/DitheringEffect.cs:162
+msgid "Recently Used Colors"
+msgstr "Жақында пайдаланылған түстер"
+
+#: ../Pinta.Tools/Tools/RecolorTool.cs:55
+msgid "Recolor"
+msgstr "Түсті алмастыру"
+
+#: ../Pinta.Tools/Tools/RectangleTool.cs:42
+msgid "Rectangle"
+msgstr "Тіктөртбұрыш"
+
+#: ../Pinta.Tools/Tools/RectangleSelectTool.cs:39
+msgid "Rectangle Select"
+msgstr "Тіктөртбұрыш түрінде ерекшелеу"
+
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:113
+#: ../Pinta.Effects/Dialogs/Effects.PosterizeDialog.cs:62
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:368
+msgid "Red"
+msgstr "Қызыл"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:89
+msgid "Red  "
+msgstr "Қызыл  "
+
+#: ../Pinta.Effects/Effects/RedEyeRemoveEffect.cs:23
+msgid "Red Eye Removal"
+msgstr "Қызыл көзді кетіру"
+
+#: ../Pinta.Core/Actions/EditActions.cs:79
+msgid "Redo"
+msgstr "Қайталау"
+
+#: ../Pinta.Effects/Effects/ReduceNoiseEffect.cs:26
+msgid "Reduce Noise"
+msgstr "Шуды азайту"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:13
+msgid "Reflect"
+msgstr "Шағылысу"
+
+#: ../Pinta.Effects/Effects/DentsEffect.cs:139
+msgid "Refraction"
+msgstr "Сыну"
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:119
+msgid "Refresh"
+msgstr "Жаңарту"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:91
+msgid "Released under the MIT X11 License."
+msgstr "MIT X11 лицензиясы бойынша шығарылған."
+
+#: ../Pinta.Effects/Effects/ReliefEffect.cs:40
+msgid "Relief"
+msgstr "Бедер"
+
+#: ../Pinta/Actions/Layers/LayerPropertiesAction.cs:107
+msgid "Rename Layer"
+msgstr "Қабаттың атын өзгерту"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:25
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:32
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:32
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:32
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:27
+msgid "Render"
+msgstr "Рендеринг"
+
+#: ../Pinta.Core/Managers/LivePreviewManager.cs:120
+msgid "Rendering Effect"
+msgstr "Әсерді рендерингтеу"
+
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:43
+msgid "Replace"
+msgstr "Алмастыру"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:12
+msgid "Replaces the header bar with a separate menu bar and tool bar."
+msgstr ""
+"Жоғарғы тақырыптама панелін бөлек мәзір панелімен және саймандар панелімен "
+"алмастырады."
+
+#: ../Pinta/Dialogs/ErrorDialog.cs:71
+msgid "Report Bug..."
+msgstr "Қате туралы хабарлау..."
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:5
+msgid "Repository"
+msgstr "Репозиторий"
+
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:141
+msgid "Resampling:"
+msgstr "Дискретизация:"
+
+#: ../Pinta.Gui.Widgets/Dialogs/SimpleEffectDialog.cs:645
+msgid "Reseed"
+msgstr "Қайта жасау"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:205
+#: ../Pinta.Effects/Dialogs/Effects.LevelsDialog.cs:274
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:481
+msgid "Reset"
+msgstr "Тастау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:183
+msgid "Reset to Default"
+msgstr "Бастапқы күйге қайтару"
+
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:97
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:80
+msgid "Reset to image size"
+msgstr "Сурет өлшеміне келтіру"
+
+#: ../Pinta.Core/Classes/Document.cs:327
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:213
+msgid "Resize Canvas"
+msgstr "Кенеп өлшемін өзгерту"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:77
+msgid "Resize Canvas..."
+msgstr "Кенеп өлшемін өзгерту..."
+
+#: ../Pinta.Core/HistoryItems/ResizeHistoryItem.cs:39
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:154
+msgid "Resize Image"
+msgstr "Сурет өлшемін өзгерту"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:70
+msgid "Resize Image..."
+msgstr "Сурет өлшемін өзгерту..."
+
+#: ../Pinta/Actions/Edit/ResizePaletteAction.cs:69
+msgid "Resize Palette"
+msgstr "Палитра өлшемін өзгерту"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:191
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:156
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:166
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:182
+msgid "Reverse Color Scheme"
+msgstr "Кері түс схемасы"
+
+#. Translators: In this context, "reverse" is a verb, and the user can choose whether or not they want to reverse the color sorting
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:195
+msgid "Reverse Color Sorting"
+msgstr "Кері түс сұрыптауы"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:382
+msgid "Right Align"
+msgstr "Оң жаққа туралау"
+
+#: ../Pinta/Actions/Layers/RotateZoomLayerAction.cs:70
+#: ../Pinta/Actions/Layers/RotateZoomLayerAction.cs:136
+msgid "Rotate / Zoom Layer"
+msgstr "Қабатты айналдыру / Масштабтау"
+
+#: ../Pinta.Core/Actions/LayerActions.cs:109
+msgid "Rotate / Zoom Layer..."
+msgstr "Қабатты айналдыру / Масштабтау..."
+
+#: ../Pinta.Core/Actions/ImageActions.cs:110
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:47
+msgid "Rotate 180°"
+msgstr "180° айналдыру"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:96
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:59
+msgid "Rotate 90° Clockwise"
+msgstr "90° оңға айналдыру"
+
+#: ../Pinta.Core/Actions/ImageActions.cs:103
+#: ../Pinta.Core/HistoryItems/InvertHistoryItem.cs:63
+msgid "Rotate 90° Counter-Clockwise"
+msgstr "90° солға айналдыру"
+
+#: ../Pinta.Effects/Effects/FragmentEffect.cs:132
+#: ../Pinta.Effects/Effects/TileEffect.cs:222
+msgid "Rotation"
+msgstr "Айналу"
+
+#: ../Pinta.Effects/Effects/DentsEffect.cs:143
+msgid "Roughness"
+msgstr "Бұдырлық"
+
+#. Translators: 'Round Join' refers to the Cairo.LineJoin property
+#: ../Pinta.Tools/Tools/TextTool.cs:452
+msgid "Round Join"
+msgstr "Дөңгелек бірігу"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:277
+msgid "Rounded Line Series"
+msgstr "Дөңгеленген сызықтар сериясы"
+
+#: ../Pinta.Tools/Editable/EditEngines/RoundedLineEditEngine.cs:37
+msgid "Rounded Line Shape"
+msgstr "Дөңгеленген сызық пішіні"
+
+#: ../Pinta.Tools/Tools/RoundedRectangleTool.cs:43
+msgid "Rounded Rectangle"
+msgstr "Дөңгеленген тіктөртбұрыш"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:218
+msgid "Ruler Units"
+msgstr "Сызғыш бірліктері"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:141
+msgid "Rulers"
+msgstr "Сызғыштар"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:208
+msgid "Sampling"
+msgstr "Дискретизация"
+
+#. Translators: this is an abbreviation for "Saturation"
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:366
+msgid "Sat"
+msgstr "Қанықт."
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:200
+msgid "Sat & Value"
+msgstr "Қанықтылық және Мән"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:46
+#: ../Pinta.Effects/Adjustments/HueSaturationEffect.cs:64
+msgid "Saturation"
+msgstr "Қанықтылық"
+
+#: ../Pinta.Effects/Effects/RedEyeRemoveEffect.cs:57
+msgid "Saturation Percentage"
+msgstr "Қанықтылық пайызы"
+
+#: ../Pinta.Core/Actions/EditActions.cs:555
+#: ../Pinta.Core/Actions/FileActions.cs:88
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:95
+msgid "Save"
+msgstr "Сақтау"
+
+#: ../Pinta.Core/Actions/WindowActions.cs:44
+msgid "Save All"
+msgstr "Барлығын сақтау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:177
+#: ../Pinta.Core/Actions/FileActions.cs:95
+msgid "Save As..."
+msgstr "Қалайша сақтау..."
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:92
+msgid "Save Image File"
+msgstr "Сурет файлын сақтау"
+
+#: ../Pinta.Core/Actions/EditActions.cs:552
+msgid "Save Palette File"
+msgstr "Палитра файлын сақтау"
+
+#: ../Pinta/Actions/File/CloseDocumentAction.cs:72
+#, csharp-format
+msgid "Save changes to image \"{0}\" before closing?"
+msgstr "«{0}» суретіндегі өзгерістерді жабу алдында сақтау керек пе?"
+
+#: ../Pinta.Effects/Effects/CloudsEffect.cs:134
+#: ../Pinta.Effects/Effects/DentsEffect.cs:135
+msgid "Scale"
+msgstr "Масштаб"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:39
+msgid "Screen"
+msgstr "Экран"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:19
+msgid "Secondary"
+msgstr "Қосымша"
+
+#: ../Pinta.Core/Actions/EditActions.cs:157
+#: ../Pinta.Core/Actions/EditActions.cs:338
+msgid "Select All"
+msgstr "Барлығын ерекшелеу"
+
+#: ../Pinta.Effects/Utilities/GradientHelper.cs:13
+msgid "Selected Colors"
+msgstr "Таңдалған түстер"
+
+#. Translators: 'Semibold' (600) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:296
+msgid "Semibold"
+msgstr "Жартылай жуан"
+
+#. Translators: 'Semilight' (350) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:272
+msgid "Semilight"
+msgstr "Жартылай жеңіл"
+
+#: ../Pinta.Effects/Adjustments/SepiaEffect.cs:52
+msgid "Sepia"
+msgstr "Сепия"
+
+#: ../Pinta.Core/Actions/EditActions.cs:189
+msgid "Set Number of Colors"
+msgstr "Түстер санын орнату"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:265
+msgid "Shape Type"
+msgstr "Пішін түрі"
+
+#: ../Pinta.Effects/Effects/TileEffect.cs:244
+msgid "Sharp Edges"
+msgstr "Өткір жиектер"
+
+#: ../Pinta.Effects/Effects/SharpenEffect.cs:23
+msgid "Sharpen"
+msgstr "Өткірлік"
+
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:106
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:368
+#: ../Pinta.Gui.Widgets/Widgets/StatusBarColorPaletteWidget.cs:352
+#: ../Pinta.Gui.Widgets/Widgets/ToolBoxWidget.cs:49
+msgid "Shortcut key"
+msgstr "Жарлық пернесі"
+
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:107
+msgid "Shortcut keys"
+msgstr "Жарлық пернелері"
+
+#: ../Pinta.Tools/Editable/EditEngines/BaseEditEngine.cs:371
+#: ../Pinta.Tools/Tools/BaseBrushTool.cs:48
+#: ../Pinta.Tools/Tools/TextTool.cs:239
+msgid "Shortcut keys:"
+msgstr "Жарлық пернелері:"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:75
+msgid "Show Axonometric Grid"
+msgstr "Аксонометриялық торды көрсету"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:54
+msgid "Show Grid"
+msgstr "Торды көрсету"
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:99
+#: ../Pinta/Actions/Layers/LayerPropertiesAction.cs:113
+msgid "Show Layer"
+msgstr "Қабатты көрсету"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:11
+msgid "Show Menu Bar"
+msgstr "Мәзір панелін көрсету"
+
+#: ../Pinta.Effects/Effects/CellsEffect.cs:162
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:208
+msgid "Show Points"
+msgstr "Нүктелерді көрсету"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:193
+msgid "Show Value"
+msgstr "Мәнді көрсету"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:229
+msgid "Show/Hide"
+msgstr "Көрсету/Жасыру"
+
+#. Translators: Image dithering matrix named after Frankie Sierra
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:12
+msgid "Sierra"
+msgstr "Сьерра"
+
+#. Translators: Image dithering matrix named after Frankie Sierra
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:20
+msgid "Sierra Lite"
+msgstr "Сьерра (жеңіл)"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:235
+msgid "Single Pixel"
+msgstr "Жалғыз пиксель"
+
+#: ../Pinta.Tools/Editable/EditEngines/ArrowedEditEngine.cs:289
+msgid "Size"
+msgstr "Өлшемі"
+
+#: ../Pinta.Tools/Brushes/SlashBrush.cs:36
+msgid "Slash"
+msgstr "Қиғаш сызық"
+
+#. Translators: 'Small Caps' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:188
+msgid "Small Caps"
+msgstr "Кіші бас әріптер"
+
+#: ../Pinta.Tools/Tools/EraserTool.cs:336
+msgid "Smooth"
+msgstr "Жұмсақ"
+
+#: ../Pinta.Effects/Effects/FrostedGlassEffect.cs:134
+msgid "Smoothness"
+msgstr "Тегістігі"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:42
+msgid "Soft Light"
+msgstr "Жұмсақ жарық"
+
+#: ../Pinta.Effects/Effects/SoftenPortraitEffect.cs:54
+msgid "Soften Portrait"
+msgstr "Жұмсақ портрет"
+
+#: ../Pinta.Effects/Effects/SoftenPortraitEffect.cs:125
+msgid "Softness"
+msgstr "Жұмсақтық"
+
+#: ../Pinta.Tools/Brushes/SplatterBrush.cs:37
+msgid "Splatter"
+msgstr "Шашырату"
+
+#: ../Pinta.Tools/Brushes/SquaresBrush.cs:35
+msgid "Squares"
+msgstr "Шаршылар"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:16
+msgid "Startup Image"
+msgstr "Іске қосылу суреті"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:129
+msgid "Status Bar"
+msgstr "Қалып-күй жолағы"
+
+#: ../Pinta.Effects/Effects/ReduceNoiseEffect.cs:88
+#: ../Pinta.Effects/Effects/VignetteEffect.cs:142
+msgid "Strength"
+msgstr "Күші"
+
+#. Translators: Image dithering matrix named after Peter Stucki
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:32
+msgid "Stucki"
+msgstr "Штуки"
+
+#: ../Pinta.Effects/Effects/EdgeDetectEffect.cs:32
+#: ../Pinta.Effects/Effects/EmbossEffect.cs:32
+#: ../Pinta.Effects/Effects/OutlineEdgeEffect.cs:27
+#: ../Pinta.Effects/Effects/ReliefEffect.cs:33
+msgid "Stylize"
+msgstr "Стилизациялау"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:218
+msgid "Switch to Pencil tool"
+msgstr "Қарындаш сайманына ауысу"
+
+#: ../Pinta.Tools/Tools/ColorPickerTool.cs:217
+msgid "Switch to previous tool"
+msgstr "Алдыңғы сайманға ауысу"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:80
+msgid "Text"
+msgstr "Мәтін"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:83
+msgid "Text - Finalize"
+msgstr "Мәтін - Аяқтау"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:395
+msgid "Text Style"
+msgstr "Мәтін стилі"
+
+#. Translators: {0} is the name of an add-in.
+#: ../Pinta/MainWindow.cs:320
+#, csharp-format
+msgid "The '{0}' add-in may not be compatible with this version of Pinta"
+msgstr "«{0}» қосымшасы Pinta-ның бұл нұсқасымен үйлесімді болмауы мүмкін"
+
+#: ../Pinta/Actions/Edit/PasteAction.cs:237
+msgid "The clipboard does not contain an image."
+msgstr "Алмасу буферінде сурет жоқ."
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:216
+msgid "The file may be an invalid or corrupt extension package"
+msgstr "Файл жарамсыз немесе бүлінген кеңейту дестесі болуы мүмкін"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:89
+msgid "The following dependencies could not be resolved:"
+msgstr "Келесі тәуелділіктерді шешу мүмкін болмады:"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:82
+msgid "The following packages need to be uninstalled:"
+msgstr "Келесі дестелерді өшіру керек:"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:76
+msgid "The following packages will be installed:"
+msgstr "Келесі дестелер орнатылады:"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:245
+msgid "The following packages will be uninstalled:"
+msgstr "Келесі дестелер өшіріледі:"
+
+#: ../Pinta/Actions/Edit/PasteAction.cs:244
+msgid ""
+"The image being pasted is larger than the canvas. What would you like to do "
+"to the canvas size?"
+msgstr ""
+"Кірістірілетін сурет кенептен үлкен. Кенеп өлшемін не істегіңіз келеді?"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:368
+msgid "The installation failed!"
+msgstr "Орнату сәтсіз аяқталды!"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:369
+msgid "The installation has completed with warnings."
+msgstr "Орнату ескертулермен аяқталды."
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:62
+msgid ""
+"The selected extension packages can't be installed because there are "
+"dependency conflicts."
+msgstr ""
+"Таңдалған кеңейту дестелерін орнату мүмкін емес, себебі тәуелділіктер "
+"қайшылығы бар."
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:375
+msgid "The uninstallation failed!"
+msgstr "Өшіру сәтсіз аяқталды!"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:376
+msgid "The uninstallation has completed with warnings."
+msgstr "Өшіру ескертулермен аяқталды."
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:257
+msgid ""
+"There are other extension packages that depend on the previous ones which "
+"will also be uninstalled:"
+msgstr ""
+"Алдыңғыларға тәуелді басқа да кеңейту дестелері бар, олар да өшіріледі:"
+
+#: ../Pinta.Effects/Effects/OutlineEdgeEffect.cs:133
+msgid "Thickness"
+msgstr "Қалыңдығы"
+
+#. Translators: 'Thin' (100) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:254
+msgid "Thin"
+msgstr "Жұқа"
+
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:274
+msgid "This format does not support layers. Flatten image?"
+msgstr "Бұл пішім қабаттарды қолдамайды. Суретті біріктіру керек пе?"
+
+#: ../Pinta.Effects/Effects/TileEffect.cs:28
+msgid "Tile Reflection"
+msgstr "Плиткалы шағылысу"
+
+#: ../Pinta.Effects/Effects/TileEffect.cs:226
+msgid "Tile Size"
+msgstr "Плитка өлшемі"
+
+#: ../Pinta.Effects/Effects/TileEffect.cs:234
+msgid "Tile Type"
+msgstr "Плитка түрі"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:95
+msgid "Tip: Right-click to remove control points."
+msgstr "Кеңес: Басқару нүктелерін өшіру үшін оң жақпен шертіңіз."
+
+#. Translators: 'Title Caps' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:218
+msgid "Title Caps"
+msgstr "Атаулық бас әріптер"
+
+#: ../Pinta.Effects/Effects/FeatherEffect.cs:171
+#: ../Pinta.Effects/Effects/OutlineObjectEffect.cs:208
+#: ../Pinta.Effects/Effects/RedEyeRemoveEffect.cs:53
+#: ../Pinta.Tools/Tools/FloodTool.cs:122
+#: ../Pinta.Tools/Tools/RecolorTool.cs:196
+msgid "Tolerance"
+msgstr "Шыдамдылық"
+
+#: ../Pinta.Core/Managers/ToolManager.cs:351
+msgid "Tool"
+msgstr "Сайман"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:135
+msgid "Tool Box"
+msgstr "Саймандар қорабы"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:116
+msgid "Tool Windows"
+msgstr "Сайман терезелері"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:104
+msgid "Toolbar"
+msgstr "Саймандар панелі"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:81
+msgid "Tools"
+msgstr "Саймандар"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:34
+msgid "Top Center"
+msgstr "Жоғарғы орта"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:33
+msgid "Top Left"
+msgstr "Жоғарғы сол жақ"
+
+#: ../Pinta.Effects/Dialogs/Effects.AlignmentDialog.cs:35
+msgid "Top Right"
+msgstr "Жоғарғы оң жақ"
+
+#: ../Pinta.Effects/Dialogs/Effects.CurvesDialog.cs:105
+msgid "Transfer Map"
+msgstr "Тасымалдау картасы"
+
+#: ../Pinta.Core/Actions/HelpActions.cs:65
+msgid "Translate This Application"
+msgstr "Бұл қолданбаны аудару"
+
+#: ../Pinta.Tools/Tools/GradientTool.cs:329
+msgid "Transparency Mode"
+msgstr "Мөлдірлік режимі"
+
+#. Translators: Background option for the image created at startup.
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:23
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:22
+#: ../Pinta/Dialogs/NewImageDialog.cs:128
+msgid "Transparent"
+msgstr "Мөлдір"
+
+#: ../Pinta.Effects/Effects/DentsEffect.cs:147
+msgid "Turbulence"
+msgstr "Турбуленттілік"
+
+#: ../Pinta.Effects/Effects/TwistEffect.cs:27
+msgid "Twist"
+msgstr "Бұрау"
+
+#. Translators: Image dithering matrix named after Frankie Sierra
+#: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:16
+msgid "Two-Row Sierra"
+msgstr "Екі жолды Сьерра"
+
+#: ../Pinta.Tools/Tools/EraserTool.cs:332
+#: ../Pinta.Tools/Tools/PaintBrushTool.cs:242
+msgid "Type"
+msgstr "Түрі"
+
+#. Translators: 'Ultrabold' (800) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:308
+msgid "Ultrabold"
+msgstr "Өте жуан"
+
+#. Translators: 'Ultraheavy' (1000) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:320
+msgid "Ultraheavy"
+msgstr "Өте ауыр"
+
+#. Translators: 'Ultralight' (200) refers to the font-weight text property
+#: ../Pinta.Tools/Tools/TextTool.cs:260
+msgid "Ultralight"
+msgstr "Өте жеңіл"
+
+#: ../Pinta.Tools/Tools/TextTool.cs:345
+msgid "Underline"
+msgstr "Асты сызылған"
+
+#: ../Pinta.Core/Actions/EditActions.cs:72
+msgid "Undo"
+msgstr "Болдырмау"
+
+#: ../Pinta.Effects/Effects/UnfocusEffect.cs:23
+msgid "Unfocus"
+msgstr "Фокусты алып тастау"
+
+#. Translators: 'Unicase' refers to the font-variant text property
+#: ../Pinta.Tools/Tools/TextTool.cs:212
+msgid "Unicase"
+msgstr "Unicase"
+
+#: ../Pinta.Gui.Addins/InstallDialog.cs:232
+#: ../Pinta.Gui.Addins/InstallDialog.cs:233
+msgid "Uninstall"
+msgstr "Өшіру"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:9
+msgid "Uninstall..."
+msgstr "Өшіру..."
+
+#. Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:45
+#, csharp-format
+msgid "Union (+) ({0} + Left Click)"
+msgstr "Бірігу (+) ({0} + Сол жақ шерту)"
+
+#: ../Pinta.Core/Classes/Document.cs:102
+#, csharp-format
+msgid "Unsaved Image {0}"
+msgstr "Сақталмаған сурет {0}"
+
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:346
+msgid "Unsupported file format"
+msgstr "Қолдау көрсетілмейтін файл пішімі"
+
+#: ../Pinta.Core/Actions/EditActions.cs:544
+msgid "Unsupported palette format"
+msgstr "Қолдау көрсетілмейтін палитра пішімі"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:7
+msgid "Update..."
+msgstr "Жаңарту..."
+
+#: ../Pinta.Gui.Addins/AddinManagerDialog.cs:105
+msgid "Updates"
+msgstr "Жаңартулар"
+
+#: ../Pinta.Effects/Effects/RadialBlurEffect.cs:143
+msgid ""
+"Use low quality for previews, small images, and small angles.  Use high "
+"quality for final quality, large images, and large angles."
+msgstr ""
+"Алдын ала қарау, шағын суреттер және кіші бұрыштар үшін төмен сапаны "
+"пайдаланыңыз. Соңғы сапа, үлкен суреттер мен үлкен бұрыштар үшін жоғары "
+"сапаны пайдаланыңыз."
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:2
+msgid "User Interface"
+msgstr "Пайдаланушы интерфейсі"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:98
+msgid "Using some icons from:"
+msgstr "Кейбір таңбашалар алынған жер:"
+
+#: ../Pinta.Gui.Widgets/Widgets/ColorPickerSlider.cs:367
+msgid "Value"
+msgstr "Мән"
+
+#: .././Pinta.Gui.Addins/AddinInfoView.ui.h:2
+msgid "Version"
+msgstr "Нұсқа"
+
+#. Translators: Vertical color sorting with blue (B) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:247
+msgid "Vertical blue (B)"
+msgstr "Вертикалды көк (B)"
+
+#. Translators: Vertical color sorting with green (G) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:250
+msgid "Vertical green (G)"
+msgstr "Вертикалды жасыл (G)"
+
+#. Translators: Vertical color sorting with red (R) as the leading term
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:253
+msgid "Vertical red (R)"
+msgstr "Вертикалды қызыл (R)"
+
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:102
+#: ../Pinta/MainWindow.cs:470
+msgid "View"
+msgstr "Көрініс"
+
+#. Translators: The vignette effect darkens the outer edges of an image, which fade into an unchanged circular area in the center (or at some other point chosen by the user), similar to what is seen during the closing scene in old cartoons
+#: ../Pinta.Effects/Effects/VignetteEffect.cs:49
+msgid "Vignette"
+msgstr "Виньетка"
+
+#: ../Pinta/Dialogs/LayerPropertiesDialog.cs:70
+msgid "Visible"
+msgstr "Көрінетін"
+
+#: ../Pinta.Effects/Effects/VoronoiDiagramEffect.cs:21
+msgid "Voronoi Diagram"
+msgstr "Вороной диаграммасы"
+
+#: ../Pinta.Effects/Effects/SoftenPortraitEffect.cs:133
+msgid "Warmth"
+msgstr "Жылылық"
+
+#. Translators: Background option for the image created at startup.
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:21
+#: ../Pinta/Dialogs/NewImageDialog.cs:109
+msgid "White"
+msgstr "Ақ"
+
+#: .././Pinta/Dialogs/PreferencesDialog.ui.h:17
+msgid "Width"
+msgstr "Ені"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:95
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:105
+#: ../Pinta/Dialogs/NewImageDialog.cs:340
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:80
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:123
+msgid "Width:"
+msgstr "Ені:"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:195
+#: ../Pinta.Core/Actions/ViewActions.cs:368
+#: ../Pinta.Core/Classes/DocumentWorkspace.cs:357
+#: ../Pinta.Core/Classes/DocumentWorkspace.cs:366
+#: ../Pinta/Actions/Help/KeyboardShortcutsDialogAction.cs:106
+msgid "Window"
+msgstr "Терезе"
+
+#: ../Pinta.Effects/Classes/EdgeBehavior.cs:10
+msgid "Wrap"
+msgstr "Орау"
+
+#: ../Pinta.Core/Algorithms/PixelOps/UserBlendOps.cs:40
+msgid "Xor"
+msgstr "Болдрм. НЕМЕСЕ"
+
+#. Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+#: ../Pinta.Core/Classes/SelectionModeHandler.cs:48
+#, csharp-format
+msgid "Xor ({0} + Right Click)"
+msgstr "Xor ({0} + Оң жақ шерту)"
+
+#. Translators: {0} is the name of a file that the user does not have permission to open.
+#: ../Pinta.Core/Managers/WorkspaceManager.cs:463
+#, csharp-format
+msgid "You do not have access to '{0}'."
+msgstr "«{0}» нысанына қол жеткізу мүмкіндігіңіз жоқ."
+
+#. Translators: {0} is the name of a file that the user does not have write permission for.
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:242
+#, csharp-format
+msgid ""
+"You do not have access to modify '{0}'. The file or folder may be read-only."
+msgstr ""
+"«{0}» нысанын өзгертуге құқығыңыз жоқ. Файл немесе бума тек оқу үшін болуы "
+"мүмкін."
+
+#: ../Pinta.Effects/Effects/JuliaFractalEffect.cs:151
+#: ../Pinta.Effects/Effects/MandelbrotFractalEffect.cs:164
+#: ../Pinta.Tools/Tools/ZoomTool.cs:56
+#: ../Pinta/Actions/Layers/RotateZoomLayerAction.cs:151
+msgid "Zoom"
+msgstr "Масштаб"
+
+#: ../Pinta.Effects/Effects/ZoomBlurEffect.cs:26
+msgid "Zoom Blur"
+msgstr "Масштабтық бұлыңғырлау"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:70
+msgid "Zoom In"
+msgstr "Үлкейту"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:77
+msgid "Zoom Out"
+msgstr "Кішірейту"
+
+#: ../Pinta.Core/Actions/ViewActions.cs:91
+msgid "Zoom to Selection"
+msgstr "Ерекшелеуге дейін үлкейту"
+
+#: ../Pinta/MainWindow.cs:394
+msgid "_Adjustments"
+msgstr "_Түзетулер"
+
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:214
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:216
+#: ../Pinta/Actions/Edit/PasteAction.cs:252
+#: ../Pinta/Actions/File/CloseDocumentAction.cs:83
+#: ../Pinta/Actions/File/SaveDocumentImplementationAction.cs:278
+#: ../Pinta/Dialogs/ProgressDialog.cs:71
+msgid "_Cancel"
+msgstr "_Бас тарту"
+
+#: ../Pinta/Actions/File/CloseDocumentAction.cs:84
+msgid "_Discard"
+msgstr "_Елемеу"
+
+#: ../Pinta/MainWindow.cs:390
+msgid "_Edit"
+msgstr "Түз_ету"
+
+#: ../Pinta/MainWindow.cs:389
+msgid "_File"
+msgstr "_Файл"
+
+#: ../Pinta/MainWindow.cs:399
+msgid "_Help"
+msgstr "_Көмек"
+
+#: ../Pinta/MainWindow.cs:393
+msgid "_Image"
+msgstr "_Сурет"
+
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:213
+#: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:217
+#: ../Pinta.Gui.Addins/InstallDialog.cs:220 ../Pinta/Dialogs/ErrorDialog.cs:44
+#: ../Pinta/Dialogs/ErrorDialog.cs:73
+msgid "_OK"
+msgstr "_ОК"
+
+#: ../Pinta/Actions/File/CloseDocumentAction.cs:85
+msgid "_Save"
+msgstr "_Сақтау"
+
+#: ../Pinta/MainWindow.cs:392
+msgid "_View"
+msgstr "Көр_ініс"
+
+#: ../Pinta/MainWindow.cs:398
+msgid "_Window"
+msgstr "_Терезе"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:82
+msgid "by Pinta contributors"
+msgstr "Pinta авторлары"
+
+#: ../xdg/com.github.PintaProject.Pinta.desktop.in.h:5
+msgid "draw;drawing;paint;painting;graphics;raster;2d;"
+msgstr "салу;сурет салу;бояу;кескіндеме;графика;растрлық;2d;"
+
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:97
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:101
+#: ../Pinta/Dialogs/CanvasGridSettingsDialog.cs:107
+#: ../Pinta/Dialogs/NewImageDialog.cs:288
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:106
+#: ../Pinta/Dialogs/ResizeCanvasDialog.cs:110
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:135
+#: ../Pinta/Dialogs/ResizeImageDialog.cs:139
+msgid "pixels"
+msgstr "пиксель"
+
+#: ../Pinta/Actions/Help/AboutDialogAction.cs:73
+msgid "translator-credits"
+msgstr "Baurzhan Muftakhidinov <baurthefirst@gmail.com>"
+
+#. Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+#: ../Pinta.Tools/Tools/CloneStampTool.cs:63
+#, csharp-format
+msgid "{0} + left click to set origin, left click to paint."
+msgstr "{0} + сол жақ шерту — бастапқы нүктені орнату, сол жақ шерту — бояу."
+
+#. Translators: this is the auto-generated name for a duplicated layer.
+#. {0} is the name of the source layer. Example: "Layer 3 copy".
+#: ../Pinta.Core/Classes/DocumentLayers.cs:205
+#, csharp-format
+msgid "{0} copy"
+msgstr "{0} көшірмесі"
+
+#: ../Pinta.Core/ImageFormats/FormatDescriptor.cs:122
+#, csharp-format
+msgid "{0} image ({1})"
+msgstr "{0} суреті ({1})"
+
+#. Translators: {0} is the palette format (e.g. "GIMP") and {1} is a list of file extensions.
+#: ../Pinta.Core/PaletteFormats/PaletteDescriptor.cs:63
+#, csharp-format
+msgid "{0} palette ({1})"
+msgstr "{0} палитрасы ({1})"
+
+#. Translators: This specifies the format of the zoom percentage choices
+#. in the toolbar.
+#: ../Pinta.Core/Actions/ViewActions.cs:349
+#, csharp-format
+msgid "{0}%"
+msgstr "{0}%"
+
+#, csharp-format
+#~ msgid "Available in repository: {0}"
+#~ msgstr "Репозиторийде қолжетімді: {0}"
+
+#, csharp-format
+#~ msgid "Download size: {0}"
+#~ msgstr "Жүктеп алу өлшемі: {0}"
+
+#, csharp-format
+#~ msgid "Version: {0}"
+#~ msgstr "Нұсқасы: {0}"
+
+#~ msgid "Menu Bar"
+#~ msgstr "Мәзір жолағы"
+
+#~ msgid "Restart Pinta"
+#~ msgstr "Pinta қолданбасын қайта іске қосу"
+
+#~ msgid "ICO files can not be larger than 255 x 255 pixels."
+#~ msgstr "ICO файлдары 255 x 255 пиксельден аспауы керек."
+
+#~ msgid "Change brush width. Shortcut keys: [ ]"
+#~ msgstr "Қылқалам енін өзгерту. Жарлық пернелері: [ ]"
+
+#~ msgid "Layer Hidden"
+#~ msgstr "Қабат жасырылған"
+
+#~ msgid "Layer Shown"
+#~ msgstr "Қабат көрсетілген"
+
+#~ msgid "Click to select region of similar color."
+#~ msgstr "Ұқсас түсті аймақты таңдау үшін шертіңіз."
+
+#~ msgid ""
+#~ "Left click to fill a region with the primary color, right click to fill "
+#~ "with the secondary color."
+#~ msgstr ""
+#~ "Аймақты негізгі түспен толтыру үшін сол жақпен, қосымша түспен толтыру "
+#~ "үшін оң жақпен шертіңіз."
+
+#~ msgid "_Layers"
+#~ msgstr "Қа_баттар"

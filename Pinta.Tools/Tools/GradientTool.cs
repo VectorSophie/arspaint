@@ -37,6 +37,7 @@ namespace Pinta.Tools;
 public sealed class GradientTool : BaseTool
 {
 	private readonly IPaletteService palette;
+	private readonly IWorkspaceService workspace;
 
 	private ImageSurface? undo_surface;
 	private GradientData? undo_data;
@@ -51,7 +52,7 @@ public sealed class GradientTool : BaseTool
 	public GradientTool (IServiceProvider services) : base (services)
 	{
 		palette = services.GetService<IPaletteService> ();
-		IWorkspaceService workspace = services.GetService<IWorkspaceService> ();
+		workspace = services.GetService<IWorkspaceService> ();
 
 		handle = new LineHandle (workspace);
 	}
@@ -78,6 +79,8 @@ public sealed class GradientTool : BaseTool
 		tb.Append (GtkExtensions.CreateToolBarSeparator ());
 		tb.Append (ModeLabel);
 		tb.Append (ColorModeDropDown);
+
+		AlphaBlendingDropDown.SelectedItemChanged += HandleGradientTypeChanged;
 	}
 
 	protected override void OnMouseDown (Document document, ToolMouseEventArgs e)
@@ -94,13 +97,19 @@ public sealed class GradientTool : BaseTool
 			return;
 		}
 
-		RectangleI handleDirtyRegion = handle.StartNewLine (e.PointDouble);
+		RectangleI handleDirtyRegion = handle.StartNewLine (e.PointDouble.Rounded ());
 		document.Workspace.InvalidateWindowRect (handleDirtyRegion);
 
 		is_reversed = e.MouseButton == MouseButton.Right;
 
 		is_newly_created = true;
 		drag_button = e.MouseButton;
+
+		palette.PrimaryColorChanged -= HandlePintaCorePalettePrimaryColorChanged;
+		palette.SecondaryColorChanged -= HandlePintaCorePalettePrimaryColorChanged;
+
+		palette.PrimaryColorChanged += HandlePintaCorePalettePrimaryColorChanged;
+		palette.SecondaryColorChanged += HandlePintaCorePalettePrimaryColorChanged;
 	}
 
 	protected override void OnMouseUp (Document document, ToolMouseEventArgs e)
@@ -131,49 +140,10 @@ public sealed class GradientTool : BaseTool
 			return;
 		}
 
-		RectangleI handleDirtyRegion = handle.Drag (e.PointDouble);
+		RectangleI handleDirtyRegion = handle.Drag (e.PointDouble.Rounded ());
 		document.Workspace.InvalidateWindowRect (handleDirtyRegion);
 
-		var gr = CreateGradientRenderer ();
-
-		if (is_reversed) {
-			gr.StartColor = palette.SecondaryColor.ToColorBgra ();
-			gr.EndColor = palette.PrimaryColor.ToColorBgra ();
-		} else {
-			gr.StartColor = palette.PrimaryColor.ToColorBgra ();
-			gr.EndColor = palette.SecondaryColor.ToColorBgra ();
-		}
-
-		gr.StartPoint = handle.StartPosition;
-		gr.EndPoint = handle.EndPosition;
-		gr.AlphaBlending = UseAlphaBlending;
-
-		gr.BeforeRender ();
-
-		var selection_bounds = document.GetSelectedBounds (true);
-		var scratch_layer = document.Layers.ToolLayer.Surface;
-		document.Layers.ToolLayer.Hidden = true;
-
-		// Initialize the scratch layer with the (original) current layer, if any blending is required.
-		if (gr.AlphaOnly || (gr.AlphaBlending && (gr.StartColor.A != 255 || gr.EndColor.A != 255))) {
-			using Context g = new (scratch_layer);
-			document.Selection.Clip (g);
-			g.SetSourceSurface (undo_surface!, 0, 0);
-			g.Operator = Operator.Source;
-			g.Paint ();
-		}
-
-		ReadOnlySpan<RectangleI> selection_bounds_array = [selection_bounds];
-		gr.Render (scratch_layer, selection_bounds_array);
-
-		// Transfer the result back to the current layer.
-		using Context context = document.CreateClippedContext ();
-		context.SetSourceSurface (scratch_layer, 0, 0);
-		context.Operator = Operator.Source;
-		context.Paint ();
-
-		selection_bounds = selection_bounds.Inflated (5, 5);
-		document.Workspace.Invalidate (selection_bounds);
+		RenderGradient ();
 	}
 
 	protected override bool OnKeyDown (Document document, ToolKeyEventArgs e)
@@ -217,6 +187,9 @@ public sealed class GradientTool : BaseTool
 						document.Layers.CurrentUserLayerIndex, undo_data!.Value, this));
 		}
 		handle.Active = false;
+
+		palette.PrimaryColorChanged -= HandlePintaCorePalettePrimaryColorChanged;
+		palette.SecondaryColorChanged -= HandlePintaCorePalettePrimaryColorChanged;
 	}
 
 	private void UpdateCursorAndHandle (PointD canvasPoint, Document document)
@@ -239,6 +212,52 @@ public sealed class GradientTool : BaseTool
 			GradientType.Conical => new GradientRenderers.Conical (alpha_only, op),
 			_ => throw new InvalidOperationException ("Unknown gradient type."),
 		};
+	}
+
+	private void RenderGradient ()
+	{
+		Document document = workspace.ActiveDocument;
+
+		var gr = CreateGradientRenderer ();
+
+		if (is_reversed) {
+			gr.StartColor = palette.SecondaryColor.ToColorBgra ();
+			gr.EndColor = palette.PrimaryColor.ToColorBgra ();
+		} else {
+			gr.StartColor = palette.PrimaryColor.ToColorBgra ();
+			gr.EndColor = palette.SecondaryColor.ToColorBgra ();
+		}
+
+		gr.StartPoint = handle.StartPosition;
+		gr.EndPoint = handle.EndPosition;
+		gr.AlphaBlending = UseAlphaBlending;
+
+		gr.BeforeRender ();
+
+		var selection_bounds = document.GetSelectedBounds (true);
+		var scratch_layer = document.Layers.ToolLayer.Surface;
+		document.Layers.ToolLayer.Hidden = true;
+
+		// Initialize the scratch layer with the (original) current layer, if any blending is required.
+		if (gr.AlphaOnly || (gr.AlphaBlending && (gr.StartColor.A != 255 || gr.EndColor.A != 255))) {
+			using Context g = new (scratch_layer);
+			document.Selection.Clip (g);
+			g.SetSourceSurface (undo_surface!, 0, 0);
+			g.Operator = Operator.Source;
+			g.Paint ();
+		}
+
+		ReadOnlySpan<RectangleI> selection_bounds_array = [selection_bounds];
+		gr.Render (scratch_layer, selection_bounds_array);
+
+		// Transfer the result back to the current layer.
+		using Context context = document.CreateClippedContext ();
+		context.SetSourceSurface (scratch_layer, 0, 0);
+		context.Operator = Operator.Source;
+		context.Paint ();
+
+		selection_bounds = selection_bounds.Inflated (5, 5);
+		document.Workspace.Invalidate (selection_bounds);
 	}
 
 	public GradientData Data {
@@ -270,7 +289,7 @@ public sealed class GradientTool : BaseTool
 	private ToolBarDropDownButton GradientDropDown {
 		get {
 			if (gradient_button == null) {
-				gradient_button = new ToolBarDropDownButton ();
+				gradient_button = ToolBarDropDownButton.New ();
 
 				gradient_button.AddItem (Translations.GetString ("Linear Gradient"), Pinta.Resources.Icons.GradientLinear, GradientType.Linear);
 				gradient_button.AddItem (Translations.GetString ("Linear Reflected Gradient"), Pinta.Resources.Icons.GradientLinearReflected, GradientType.LinearReflected);
@@ -279,9 +298,24 @@ public sealed class GradientTool : BaseTool
 				gradient_button.AddItem (Translations.GetString ("Conical Gradient"), Pinta.Resources.Icons.GradientConical, GradientType.Conical);
 
 				gradient_button.SelectedIndex = Settings.GetSetting (SettingNames.GRADIENT_TYPE, 0);
+				gradient_button.SelectedItemChanged += HandleGradientTypeChanged;
 			}
 
 			return gradient_button;
+		}
+	}
+
+	void HandleGradientTypeChanged (object? sender, EventArgs e)
+	{
+		if (handle.Active) {
+			RenderGradient ();
+		}
+	}
+
+	void HandlePintaCorePalettePrimaryColorChanged (object? sender, EventArgs e)
+	{
+		if (handle.Active) {
+			RenderGradient ();
 		}
 	}
 
@@ -289,12 +323,13 @@ public sealed class GradientTool : BaseTool
 	private ToolBarDropDownButton ColorModeDropDown {
 		get {
 			if (color_mode_button == null) {
-				color_mode_button = new ToolBarDropDownButton ();
+				color_mode_button = ToolBarDropDownButton.New ();
 
 				color_mode_button.AddItem (Translations.GetString ("Color Mode"), Pinta.Resources.Icons.ColorModeColor, GradientColorMode.Color);
 				color_mode_button.AddItem (Translations.GetString ("Transparency Mode"), Pinta.Resources.Icons.ColorModeTransparency, GradientColorMode.Transparency);
 
 				color_mode_button.SelectedIndex = Settings.GetSetting (SettingNames.GRADIENT_COLOR_MODE, 0);
+				color_mode_button.SelectedItemChanged += HandleGradientTypeChanged;
 			}
 
 			return color_mode_button;

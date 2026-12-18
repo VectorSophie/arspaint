@@ -1,21 +1,21 @@
-// 
+//
 // ResizeCanvasDialog.cs
-//  
+//
 // Author:
 //       Jonathan Pobst <monkey@jpobst.com>
-// 
+//
 // Copyright (c) 2010 Jonathan Pobst
-// 
+//
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -25,33 +25,43 @@
 // THE SOFTWARE.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Pinta.Core;
 
 namespace Pinta;
 
-public sealed class ResizeCanvasDialog : Gtk.Dialog
+[GObject.Subclass<Gtk.Dialog>]
+public sealed partial class ResizeCanvasDialog
 {
-	private readonly Gtk.SpinButton percentage_spinner;
-	private readonly Gtk.SpinButton width_spinner;
-	private readonly Gtk.SpinButton height_spinner;
-	private readonly Gtk.CheckButton aspect_checkbox;
+	private Gtk.SpinButton percentage_spinner;
+	private Gtk.SpinButton width_spinner;
+	private Gtk.SpinButton height_spinner;
+	private Gtk.CheckButton aspect_checkbox;
+	private Gtk.CheckButton percentage_radio;
+	private Gtk.CheckButton absolute_radio;
 
-	private readonly Gtk.Button nw_button;
-	private readonly Gtk.Button n_button;
-	private readonly Gtk.Button ne_button;
-	private readonly Gtk.Button w_button;
-	private readonly Gtk.Button e_button;
-	private readonly Gtk.Button center_button;
-	private readonly Gtk.Button sw_button;
-	private readonly Gtk.Button s_button;
-	private readonly Gtk.Button se_button;
+	private Gtk.Button nw_button;
+	private Gtk.Button n_button;
+	private Gtk.Button ne_button;
+	private Gtk.Button w_button;
+	private Gtk.Button e_button;
+	private Gtk.Button center_button;
+	private Gtk.Button sw_button;
+	private Gtk.Button s_button;
+	private Gtk.Button se_button;
 
 	private bool value_changing;
 	private Anchor anchor;
 
-	private readonly IWorkspaceService workspace;
+	private IWorkspaceService workspace = null!; // NRT - set by factory method
+	private ISettingsService settings = null!;
 
-	public ResizeCanvasDialog (IChromeService chrome, IWorkspaceService workspace)
+	[MemberNotNull (nameof (percentage_spinner), nameof (width_spinner), nameof (height_spinner))]
+	[MemberNotNull (nameof (aspect_checkbox), nameof (percentage_radio), nameof (absolute_radio))]
+	[MemberNotNull (nameof (nw_button), nameof (n_button), nameof (ne_button))]
+	[MemberNotNull (nameof (w_button), nameof (e_button), nameof (center_button))]
+	[MemberNotNull (nameof (sw_button), nameof (s_button), nameof (se_button))]
+	partial void Initialize ()
 	{
 		const int SPACING = 6;
 
@@ -64,7 +74,6 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 			spacing: SPACING);
 
 		Gtk.SpinButton percentageSpinner = Gtk.SpinButton.NewWithRange (1, int.MaxValue, 1);
-		percentageSpinner.Value = 100;
 		percentageSpinner.OnValueChanged += percentageSpinner_ValueChanged;
 		percentageSpinner.SetActivatesDefaultImmediate (true);
 
@@ -72,7 +81,6 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		widthLabel.Halign = Gtk.Align.End;
 
 		Gtk.SpinButton widthSpinner = Gtk.SpinButton.NewWithRange (1, int.MaxValue, 1);
-		widthSpinner.Value = workspace.ImageSize.Width;
 		widthSpinner.OnValueChanged += widthSpinner_ValueChanged;
 		widthSpinner.SetActivatesDefaultImmediate (true);
 
@@ -80,27 +88,30 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		heightLabel.Halign = Gtk.Align.End;
 
 		Gtk.SpinButton heightSpinner = Gtk.SpinButton.NewWithRange (1, int.MaxValue, 1);
-		heightSpinner.Value = workspace.ImageSize.Height;
 		heightSpinner.OnValueChanged += heightSpinner_ValueChanged;
 		heightSpinner.SetActivatesDefaultImmediate (true);
 
-		Gtk.Grid hwGrid = new () {
-			RowSpacing = SPACING,
-			ColumnSpacing = SPACING,
-			ColumnHomogeneous = false,
-		};
+		Gtk.Button resetButton = Gtk.Button.NewFromIconName (Resources.StandardIcons.EditUndo);
+		resetButton.WidthRequest = 24;
+		resetButton.HeightRequest = 24;
+		resetButton.TooltipText = Translations.GetString ("Reset to image size");
+		resetButton.OnClicked += OnResetButtonClicked;
+
+		Gtk.Grid hwGrid = Gtk.Grid.New ();
+		hwGrid.RowSpacing = SPACING;
+		hwGrid.ColumnSpacing = SPACING;
+		hwGrid.ColumnHomogeneous = false;
 		hwGrid.Attach (widthLabel, 0, 0, 1, 1);
 		hwGrid.Attach (widthSpinner, 1, 0, 1, 1);
 		hwGrid.Attach (Gtk.Label.New (Translations.GetString ("pixels")), 2, 0, 1, 1);
+		hwGrid.Attach (resetButton, 3, 0, 1, 1);
 		hwGrid.Attach (heightLabel, 0, 1, 1, 1);
 		hwGrid.Attach (heightSpinner, 1, 1, 1, 1);
 		hwGrid.Attach (Gtk.Label.New (Translations.GetString ("pixels")), 2, 1, 1, 1);
 
 		Gtk.CheckButton aspectCheckBox = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Maintain aspect ratio"));
-		aspectCheckBox.Active = true;
 
 		Gtk.CheckButton percentageRadio = Gtk.CheckButton.NewWithLabel (Translations.GetString ("By percentage:"));
-		percentageRadio.Active = true;
 		percentageRadio.BindProperty (
 			Gtk.CheckButton.ActivePropertyDefinition.UnmanagedName,
 			percentageSpinner,
@@ -124,6 +135,11 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 			aspectCheckBox,
 			Gtk.CheckButton.SensitivePropertyDefinition.UnmanagedName,
 			GObject.BindingFlags.SyncCreate);
+		absoluteRadio.BindProperty (
+			Gtk.CheckButton.ActivePropertyDefinition.UnmanagedName,
+			resetButton,
+			Gtk.Button.SensitivePropertyDefinition.UnmanagedName,
+			GObject.BindingFlags.SyncCreate);
 
 		Gtk.Box hboxPercent = GtkExtensions.Box (
 		spacedHorizontal,
@@ -133,8 +149,7 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 			Gtk.Label.New ("%")
 		]);
 
-		Gtk.Separator sep = new ();
-		sep.SetOrientation (Gtk.Orientation.Horizontal);
+		Gtk.Separator sep = Gtk.Separator.New (Gtk.Orientation.Horizontal);
 
 		Gtk.Label alignLabel = Gtk.Label.New (Translations.GetString ("Anchor:"));
 		alignLabel.Xalign = 0;
@@ -166,12 +181,11 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		Gtk.Button seButton = CreateAnchorButton ();
 		seButton.OnClicked += HandleSEButtonClicked;
 
-		Gtk.Grid grid = new () {
-			RowSpacing = SPACING,
-			ColumnSpacing = SPACING,
-			Halign = Gtk.Align.Center,
-			Valign = Gtk.Align.Center,
-		};
+		Gtk.Grid grid = Gtk.Grid.New ();
+		grid.RowSpacing = SPACING;
+		grid.ColumnSpacing = SPACING;
+		grid.Halign = Gtk.Align.Center;
+		grid.Valign = Gtk.Align.Center;
 		grid.Attach (nwButton, 0, 0, 1, 1);
 		grid.Attach (nButton, 1, 0, 1, 1);
 		grid.Attach (neButton, 2, 0, 1, 1);
@@ -197,7 +211,6 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		// --- Initialization (Gtk.Window)
 
 		Title = Translations.GetString ("Resize Canvas");
-		TransientFor = chrome.MainWindow;
 		Modal = true;
 		IconName = Resources.Icons.ImageResizeCanvas;
 		DefaultWidth = 300;
@@ -207,6 +220,7 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 
 		this.AddCancelOkButtons ();
 		this.SetDefaultResponse (Gtk.ResponseType.Ok);
+		OnResponse += OnDialogResponse;
 
 		// --- Initialization
 
@@ -214,16 +228,14 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		contentArea.SetAllMargins (12);
 		contentArea.Append (mainVbox);
 
-		percentageSpinner.GrabFocus ();
-
 		// --- References to keep
-
-		this.workspace = workspace;
 
 		percentage_spinner = percentageSpinner;
 		width_spinner = widthSpinner;
 		height_spinner = heightSpinner;
 		aspect_checkbox = aspectCheckBox;
+		percentage_radio = percentageRadio;
+		absolute_radio = absoluteRadio;
 
 		nw_button = nwButton;
 		n_button = nButton;
@@ -234,17 +246,60 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 		sw_button = swButton;
 		s_button = sButton;
 		se_button = seButton;
+	}
+
+	private void Configure (IChromeService chrome, IWorkspaceService workspace, ISettingsService settings)
+	{
+		TransientFor = chrome.MainWindow;
+		this.workspace = workspace;
+		this.settings = settings;
+
+		percentage_spinner.Value = settings.GetSetting (SettingNames.RESIZE_CANVAS_PERCENTAGE, 100);
+		width_spinner.Value = settings.GetSetting (SettingNames.RESIZE_CANVAS_WIDTH, workspace.ImageSize.Width);
+		height_spinner.Value = settings.GetSetting (SettingNames.RESIZE_CANVAS_HEIGHT, workspace.ImageSize.Height);
+		aspect_checkbox.Active = settings.GetSetting (SettingNames.RESIZE_CANVAS_MAINTAIN_ASPECT, true);
 
 		// Final initialization
 
-		SetAnchor (Anchor.Center);
+		Anchor savedAnchor = (Anchor) settings.GetSetting (SettingNames.RESIZE_CANVAS_ANCHOR, (int) Anchor.Center);
+		SetAnchor (savedAnchor);
+
+		if (settings.GetSetting (SettingNames.RESIZE_CANVAS_USE_PERCENTAGE, true))
+			percentage_radio.Active = true;
+		else
+			absolute_radio.Active = true;
+
+		percentage_spinner.GrabFocus ();
+	}
+
+	public static ResizeCanvasDialog New (IChromeService chrome, IWorkspaceService workspace, ISettingsService settings)
+	{
+		ResizeCanvasDialog dialog = NewWithProperties ([]);
+		dialog.Configure (chrome, workspace, settings);
+		return dialog;
+	}
+
+	private void OnDialogResponse (Gtk.Dialog sender, ResponseSignalArgs args)
+	{
+		if (args.ResponseId != (int) Gtk.ResponseType.Ok)
+			return;
+
+		// Save settings for next time
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_ANCHOR, (int) anchor);
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_MAINTAIN_ASPECT, aspect_checkbox.Active);
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_USE_PERCENTAGE, percentage_radio.Active);
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_PERCENTAGE, percentage_spinner.GetValueAsInt ());
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_WIDTH, width_spinner.GetValueAsInt ());
+		settings.PutSetting (SettingNames.RESIZE_CANVAS_HEIGHT, height_spinner.GetValueAsInt ());
 	}
 
 	private static Gtk.Button CreateAnchorButton ()
-		=> new () {
-			WidthRequest = 30,
-			HeightRequest = 30,
-		};
+	{
+		Gtk.Button button = Gtk.Button.New ();
+		button.WidthRequest = 30;
+		button.HeightRequest = 30;
+		return button;
+	}
 
 	public ResizeCanvasOptions GetResizeCanvasOptions ()
 	{
@@ -284,6 +339,14 @@ public sealed class ResizeCanvasDialog : Gtk.Dialog
 	{
 		width_spinner.Value = (int) (workspace.ImageSize.Width * (percentage_spinner.GetValueAsInt () / 100f));
 		height_spinner.Value = (int) (workspace.ImageSize.Height * (percentage_spinner.GetValueAsInt () / 100f));
+	}
+
+	void OnResetButtonClicked (Gtk.Button button, EventArgs eventArgs)
+	{
+		value_changing = true;
+		width_spinner.Value = workspace.ImageSize.Width;
+		height_spinner.Value = workspace.ImageSize.Height;
+		value_changing = false;
 	}
 
 	private void HandleSEButtonClicked (object? sender, EventArgs e)

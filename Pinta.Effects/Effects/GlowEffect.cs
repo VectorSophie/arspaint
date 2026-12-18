@@ -31,19 +31,15 @@ public sealed class GlowEffect : BaseEffect
 
 	public GlowData Data => (GlowData) EffectData!;  // NRT - Set in constructor
 
-	private readonly IChromeService chrome;
-	private readonly IWorkspaceService workspace;
 	public GlowEffect (IServiceProvider services)
 	{
-		chrome = services.GetService<IChromeService> ();
-		workspace = services.GetService<IWorkspaceService> ();
 		EffectData = new GlowData ();
 		screen_blend_op = new UserBlendOps.ScreenBlendOp ();
 		this.services = services;
 	}
 
-	public override Task<bool> LaunchConfiguration ()
-		=> chrome.LaunchSimpleEffectDialog (this, workspace);
+	public override Task<bool> LaunchConfiguration (ILivePreviewSession session)
+		=> session.LaunchSimpleEffectDialog ();
 
 	#region Algorithm Code Ported From PDN
 	public override void Render (ImageSurface src, ImageSurface dest, ReadOnlySpan<RectangleI> rois)
@@ -52,10 +48,8 @@ public sealed class GlowEffect : BaseEffect
 		blurEffect.Data.Radius = Data.Radius;
 		blurEffect.Render (src, dest, rois);
 
-		BrightnessContrastEffect contrastEffect = new (services);
-		contrastEffect.Data.Brightness = Data.Brightness;
-		contrastEffect.Data.Contrast = Data.Contrast;
-		contrastEffect.Render (dest, dest, rois);
+		BrightnessContrastPixelOp contrastOp = new (brightness: Data.Brightness, contrast: Data.Contrast);
+		contrastOp.Apply (dest, dest, rois);
 
 		var dst_data = dest.GetPixelData ();
 		var src_data = src.GetReadOnlyPixelData ();

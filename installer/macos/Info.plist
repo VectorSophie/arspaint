@@ -120,7 +120,7 @@
 	<key>CFBundleIconFile</key>
 	<string>pinta.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.ximian.pinta</string>
+	<string>com.github.PintaProject.Pinta</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -128,11 +128,11 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.1.2</string>
+	<string>3.2</string>
 	<key>CFBundleSignature</key>
 	<string>xmmd</string>
 	<key>CFBundleVersion</key>
-	<string>3.1.2</string>
+	<string>3.2</string>
 	<key>NSAppleScriptEnabled</key>
 	<string>NO</string>
 	<key>UTImportedTypeDeclarations</key>
@@ -207,6 +207,7 @@
           <string>ja</string>
           <string>ka</string>
           <string>kab</string>
+          <string>kk</string>
           <string>kn</string>
           <string>ko</string>
           <string>kw</string>
@@ -233,7 +234,9 @@
           <string>ta</string>
           <string>th</string>
           <string>tr</string>
+          <string>tt</string>
           <string>uk</string>
+          <string>ur</string>
           <string>vi</string>
           <string>zh_CN</string>
           <string>zh_HK</string>

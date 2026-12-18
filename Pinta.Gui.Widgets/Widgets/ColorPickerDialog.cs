@@ -1,14 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Cairo;
 using Pinta.Core;
 
 namespace Pinta.Gui.Widgets;
 
-public sealed class ColorPickerDialog : Gtk.Dialog
+[GObject.Subclass<Gtk.Dialog>]
+public sealed partial class ColorPickerDialog
 {
 	enum ColorSurfaceType
 	{
@@ -37,54 +38,52 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 	const int SMALL_SLIDER_WIDTH = 150;
 	const int SMALL_SPACING = 2;
 
-	const int CPS_PADDING_HEIGHT = 10;
-	const int CPS_PADDING_WIDTH = 14;
-
-	private readonly Gtk.Box top_box;
-	private readonly Gtk.Box swatch_box;
-	private readonly Gtk.Box color_display_box;
-	private readonly Gtk.DrawingArea swatch_recent;
-	private readonly Gtk.DrawingArea swatch_palette;
+	private Gtk.Box top_box;
+	private Gtk.Box swatch_box;
+	private Gtk.Box color_display_box;
+	private Gtk.ListBox color_display_list;
+	private Gtk.Button color_display_swap;
+	private Gtk.DrawingArea swatch_recent;
+	private Gtk.DrawingArea swatch_palette;
 
 	// palette
 	const int PALETTE_DISPLAY_BORDER_THICKNESS = 3;
 	private int palette_display_size = DEFAULT_PALETTE_DISPLAY_SIZE;
-	private readonly ImmutableArray<Gtk.DrawingArea> color_displays;
+	private ImmutableArray<Gtk.DrawingArea> color_displays = [];
 
 	// color surface
 	const int PICKER_SURFACE_PADDING = 10;
 	private int picker_surface_radius = DEFAULT_PICKER_SURFACE_RADIUS;
-	private readonly Gtk.Box picker_surface_selector_box;
-	private readonly Gtk.Box picker_surface_box;
-	private readonly Gtk.Overlay picker_surface_overlay;
-	private readonly Gtk.DrawingArea picker_surface;
-	private readonly Gtk.DrawingArea picker_surface_cursor;
+	private Gtk.Box picker_surface_selector_box;
+	private Gtk.Box picker_surface_box;
+	private Gtk.Overlay picker_surface_overlay;
+	private Gtk.DrawingArea picker_surface;
+	private Gtk.DrawingArea picker_surface_cursor;
 
 	// color surface options
 	private ColorSurfaceType picker_surface_type = DEFAULT_PICKER_SURFACE_TYPE;
 	private bool mouse_on_picker_surface = false;
-	private readonly Gtk.CheckButton picker_surface_option_draw_value;
+	private Gtk.CheckButton picker_surface_option_draw_value;
 
 	// hex + sliders
-	private readonly Gtk.Entry hex_entry;
-	private readonly IPaletteService palette;
+	private Gtk.Entry hex_entry;
+	private IPaletteService palette = null!; // NRT - set via factory method
 	private int slider_width = DEFAULT_SLIDER_WIDTH;
-	private readonly Gtk.Box sliders_box;
-	private readonly ColorPickerSlider hue_slider;
-	private readonly ColorPickerSlider saturation_slider;
-	private readonly ColorPickerSlider value_slider;
+	private Gtk.Box sliders_box;
+	private ColorPickerSlider hue_slider;
+	private ColorPickerSlider saturation_slider;
+	private ColorPickerSlider value_slider;
 
-	private readonly ColorPickerSlider red_slider;
-	private readonly ColorPickerSlider green_slider;
-	private readonly ColorPickerSlider blue_slider;
-
-	private readonly ColorPickerSlider alpha_slider;
+	private ColorPickerSlider red_slider;
+	private ColorPickerSlider green_slider;
+	private ColorPickerSlider blue_slider;
+	private ColorPickerSlider alpha_slider;
 
 	// common state
 	private bool primary_selected; // TODO: Get rid of this
 
-	private readonly ColorPick original_colors;
-	public ColorPick Colors { get; private set; }
+	private ColorPick original_colors = new SingleColor (Color.White);
+	public ColorPick Colors { get; private set; } = new SingleColor (Color.White);
 
 	private Color CurrentColor {
 		get => ExtractTargetedColor (Colors, primary_selected);
@@ -118,7 +117,7 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 	private int spacing = DEFAULT_SPACING;
 	private int margins = DEFAULT_MARGINS;
 	private bool small_mode = DEFAULT_SMALL_MODE;
-	private readonly bool show_swatches = false;
+	private bool show_swatches = false;
 
 	private void SetSmallMode (bool isSmallMode)
 	{
@@ -177,99 +176,29 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		DefaultHeight = 1;
 	}
 
-	private static bool IsPrimary (int colorIndex) // TODO: Get rid of this
-		=> colorIndex == 0;
+	private readonly record struct PickerSurfaceBundle (
+		Gtk.Box Box,
+		Gtk.Box SelectorBox,
+		Gtk.Overlay Overlay,
+		Gtk.DrawingArea Surface,
+		Gtk.DrawingArea Cursor,
+		Gtk.CheckButton DrawValueOption);
 
-	/// <param name="parentWindow">The dialog's parent window.</param>
-	/// <param name="palette">Palette service.</param>
-	/// <param name="adjustable">Palette of adjustable </param>
-	/// <param name="primarySelected"></param>
-	/// <param name="livePalette">Determines modality of the dialog and live palette behaviour. If true, dialog will not block rest of app and will update
-	/// the current palette as the color is changed.</param>
-	/// <param name="windowTitle">Title of the dialog.</param>
-	internal ColorPickerDialog (
-		Gtk.Window? parentWindow,
-		IPaletteService palette,
-		ColorPick adjustable,
-		bool primarySelected, // TODO: Get rid of this
-		bool livePalette,
-		string windowTitle)
+	private PickerSurfaceBundle BuildPickerSurface ()
 	{
-		bool showWatches = !livePalette;
-
-		Gtk.Button resetButton = new () { Label = Translations.GetString ("Reset Color") };
-		resetButton.OnClicked += OnResetButtonClicked;
-
-		Gtk.Button shrinkButton = new ();
-		shrinkButton.OnClicked += OnShrinkButtonClicked;
-		shrinkButton.SetIconName (
-			DEFAULT_SMALL_MODE
-			? Resources.StandardIcons.WindowMaximize
-			: Resources.StandardIcons.WindowMinimize);
-
-		Gtk.Button okButton = new () { Label = Translations.GetString ("OK") };
-		okButton.OnClicked += OnOkButtonClicked;
-		okButton.AddCssClass (AdwaitaStyles.SuggestedAction);
-
-		Gtk.Button cancelButton = new () { Label = Translations.GetString ("Cancel") };
-		cancelButton.OnClicked += OnCancelButtonClicked;
-
-		Gtk.HeaderBar titleBar = new ();
-		titleBar.PackStart (resetButton);
-		titleBar.PackStart (shrinkButton);
-		titleBar.PackEnd (okButton);
-		titleBar.PackEnd (cancelButton);
-		titleBar.SetShowTitleButtons (false);
-
-		// Active palette contains the primary/secondary colors on the left of the color picker
-		#region Color Display
-
-		ImmutableArray<Gtk.DrawingArea> colorDisplays = CreateColorDisplays (adjustable);
-
-		Gtk.ListBox colorDisplayList = new ();
-		foreach (var colorDisplay in colorDisplays)
-			colorDisplayList.Append (colorDisplay);
-		// Set initial selected row
-		colorDisplayList.SetSelectionMode (Gtk.SelectionMode.Single);
-		colorDisplayList.SelectRow (colorDisplayList.GetRowAtIndex (primarySelected ? 0 : 1));
-
-		// Handle on select; index 0 -> primary; index 1 -> secondary
-		colorDisplayList.OnRowSelected += ((sender, args) => {
-			int colorIndex = args.Row?.GetIndex () ?? 0;
-			primary_selected = IsPrimary (colorIndex);
-			UpdateView ();
-		});
-
-		Gtk.Box colorDisplayBox = new () { Spacing = spacing };
-		colorDisplayBox.SetOrientation (Gtk.Orientation.Vertical);
-		if (adjustable is PaletteColors paletteColors) {
-			string label = Translations.GetString ("Click to switch between primary and secondary color.");
-			string shortcut_label = Translations.GetString ("Shortcut key");
-			Gtk.Button colorDisplaySwap = new () { TooltipText = $"{label} {shortcut_label}: {"X"}" };
-			colorDisplaySwap.SetIconName (Resources.StandardIcons.EditSwap);
-			colorDisplaySwap.OnClicked += (sender, args) => CycleColors ();
-			colorDisplayBox.Append (colorDisplaySwap);
-		}
-		colorDisplayBox.Append (colorDisplayList);
-
-		#endregion
-
-		// Picker surface; either is Hue & Sat (Color circle) or Sat & Val (Square)
-		// Also contains picker surface switcher + options
-		#region Picker Surface
-
 		int pickerSurfaceDrawSize = (DEFAULT_PICKER_SURFACE_RADIUS + PICKER_SURFACE_PADDING) * 2;
 
 		// Show Value toggle for hue sat picker surface
 
-		Gtk.CheckButton pickerSurfaceOptionDrawValue = new () {
-			Active = true,
-			Label = Translations.GetString ("Show Value"),
-		};
+		Gtk.CheckButton pickerSurfaceOptionDrawValue = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Show Value"));
+		pickerSurfaceOptionDrawValue.Active = true;
+		pickerSurfaceOptionDrawValue.TooltipText = Translations.GetString ("If enabled, the Value component is applied to the color wheel.");
+		pickerSurfaceOptionDrawValue.FocusOnClick = false;
 		pickerSurfaceOptionDrawValue.SetVisible (DEFAULT_PICKER_SURFACE_TYPE == ColorSurfaceType.HueAndSat);
 		pickerSurfaceOptionDrawValue.OnToggled += (o, e) => UpdateView ();
 
 		Gtk.ToggleButton pickerSurfaceSatVal = Gtk.ToggleButton.NewWithLabel (Translations.GetString ("Sat & Value"));
+		pickerSurfaceSatVal.FocusOnClick = false;
 		pickerSurfaceSatVal.Active = DEFAULT_PICKER_SURFACE_TYPE == ColorSurfaceType.SatAndVal;
 		pickerSurfaceSatVal.OnToggled += (_, _) => {
 			picker_surface_type = ColorSurfaceType.SatAndVal;
@@ -279,6 +208,7 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 
 		// When Gir.Core supports it, this should probably be replaced with a toggle group.
 		Gtk.ToggleButton pickerSurfaceHueSat = Gtk.ToggleButton.NewWithLabel (Translations.GetString ("Hue & Sat"));
+		pickerSurfaceHueSat.FocusOnClick = false;
 		pickerSurfaceHueSat.Active = DEFAULT_PICKER_SURFACE_TYPE == ColorSurfaceType.HueAndSat;
 		pickerSurfaceHueSat.OnToggled += (_, _) => {
 			picker_surface_type = ColorSurfaceType.HueAndSat;
@@ -287,21 +217,19 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		};
 		pickerSurfaceHueSat.SetGroup (pickerSurfaceSatVal);
 
-		Gtk.Box pickerSurfaceSelectorBox = new Gtk.Box {
-			Spacing = spacing,
-			WidthRequest = pickerSurfaceDrawSize,
-			Homogeneous = true,
-			Halign = Gtk.Align.Center,
-		};
+		Gtk.Box pickerSurfaceSelectorBox = Gtk.Box.New (Gtk.Orientation.Horizontal, spacing);
+		pickerSurfaceSelectorBox.WidthRequest = pickerSurfaceDrawSize;
+		pickerSurfaceSelectorBox.Homogeneous = true;
+		pickerSurfaceSelectorBox.Halign = Gtk.Align.Center;
 		pickerSurfaceSelectorBox.Append (pickerSurfaceHueSat);
 		pickerSurfaceSelectorBox.Append (pickerSurfaceSatVal);
 
-		Gtk.DrawingArea pickerSurface = new ();
+		Gtk.DrawingArea pickerSurface = Gtk.DrawingArea.New ();
 		pickerSurface.SetSizeRequest (pickerSurfaceDrawSize, pickerSurfaceDrawSize);
 		pickerSurface.SetDrawFunc ((area, context, width, height) => DrawColorSurface (context));
 
 		// Cursor handles the square in the picker surface displaying where your selected color is
-		Gtk.DrawingArea pickerSurfaceCursor = new ();
+		Gtk.DrawingArea pickerSurfaceCursor = Gtk.DrawingArea.New ();
 		pickerSurfaceCursor.SetSizeRequest (pickerSurfaceDrawSize, pickerSurfaceDrawSize);
 		pickerSurfaceCursor.SetDrawFunc ((area, context, width, height) => {
 
@@ -326,244 +254,156 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		});
 
 		// Overlays the cursor on top of the surface
-		Gtk.Overlay pickerSurfaceOverlay = new ();
+		Gtk.Overlay pickerSurfaceOverlay = Gtk.Overlay.New ();
 		pickerSurfaceOverlay.AddOverlay (pickerSurface);
 		pickerSurfaceOverlay.AddOverlay (pickerSurfaceCursor);
 		pickerSurfaceOverlay.SetSizeRequest (pickerSurfaceDrawSize, pickerSurfaceDrawSize);
 
-		Gtk.Box pickerSurfaceBox = new () {
-			Spacing = spacing,
-			WidthRequest = pickerSurfaceDrawSize,
-		};
-		pickerSurfaceBox.SetOrientation (Gtk.Orientation.Vertical);
+		Gtk.Box pickerSurfaceBox = Gtk.Box.New (Gtk.Orientation.Vertical, spacing);
+		pickerSurfaceBox.WidthRequest = pickerSurfaceDrawSize;
 		pickerSurfaceBox.Append (pickerSurfaceSelectorBox);
 		pickerSurfaceBox.Append (pickerSurfaceOverlay);
 		pickerSurfaceBox.Append (pickerSurfaceOptionDrawValue);
 
-		#endregion
+		return new PickerSurfaceBundle (
+			Box: pickerSurfaceBox,
+			SelectorBox: pickerSurfaceSelectorBox,
+			Overlay: pickerSurfaceOverlay,
+			Surface: pickerSurface,
+			Cursor: pickerSurfaceCursor,
+			DrawValueOption: pickerSurfaceOptionDrawValue);
+	}
 
-		// Handles the ColorPickerSliders + Hex entry.
-
-		Gtk.Entry hexEntry = new () {
-			Text_ = ExtractTargetedColor (adjustable, true).ToHex (),
-			MaxWidthChars = 10,
+	private ColorPickerSlider CreateSlider (ColorPickerSlider.Component component)
+	{
+		ColorPickerSlider slider = ColorPickerSlider.New (component, slider_width);
+		slider.OnColorChanged += (_, _) => {
+			CurrentColor = slider.Color;
+			UpdateView ();
 		};
+		return slider;
+	}
+
+	private readonly record struct SlidersBundle (
+		Gtk.Box Box,
+		Gtk.Entry Hex,
+		ColorPickerSlider Hue,
+		ColorPickerSlider Saturation,
+		ColorPickerSlider Value,
+		ColorPickerSlider Red,
+		ColorPickerSlider Green,
+		ColorPickerSlider Blue,
+		ColorPickerSlider Alpha);
+
+	private SlidersBundle BuildColorSliders ()
+	{
+		Gtk.Entry hexEntry = Gtk.Entry.New ();
+		hexEntry.MaxWidthChars = 10;
 		hexEntry.OnChanged += HexEntry_OnChanged;
 
-		Gtk.Label hexLabel = new () {
-			Label_ = Translations.GetString ("Hex"),
-			WidthRequest = 50,
-		};
+		Gtk.Label hexLabel = Gtk.Label.New (Translations.GetString ("Hex"));
+		hexLabel.WidthRequest = 50;
 
-		Gtk.Box hexBox = new () { Spacing = spacing };
+		Gtk.Box hexBox = Gtk.Box.New (Gtk.Orientation.Horizontal, spacing);
 		hexBox.Append (hexLabel);
 		hexBox.Append (hexEntry);
 
-		ColorPickerSlider.Settings cpsArgs = new () {
-			Text = string.Empty,
-			TopWindow = this,
-			SliderPaddingHeight = CPS_PADDING_HEIGHT,
-			SliderPaddingWidth = CPS_PADDING_WIDTH,
-			SliderWidth = slider_width,
-			MaxWidthChars = 3,
-		};
+		ColorPickerSlider hueSlider = CreateSlider (ColorPickerSlider.Component.Hue);
+		ColorPickerSlider saturationSlider = CreateSlider (ColorPickerSlider.Component.Saturation);
+		ColorPickerSlider valueSlider = CreateSlider (ColorPickerSlider.Component.Value);
+		ColorPickerSlider redSlider = CreateSlider (ColorPickerSlider.Component.Red);
+		ColorPickerSlider greenSlider = CreateSlider (ColorPickerSlider.Component.Green);
+		ColorPickerSlider blueSlider = CreateSlider (ColorPickerSlider.Component.Blue);
+		ColorPickerSlider alphaSlider = CreateSlider (ColorPickerSlider.Component.Alpha);
 
-		ColorPickerSlider hueSlider = new (
-			settings: cpsArgs with {
-				Max = 360,
-				Text = Translations.GetString ("Hue"),
-				InitialValue = ExtractTargetedColor (adjustable, true).ToHsv ().Hue,
-			}
-		);
-		hueSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => hueSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					startColor: CurrentColor.CopyHsv (hue: 0),
-					endColor: CurrentColor.CopyHsv (hue: 360),
-					range: NumberRange.Create<double> (0, 360),
-					new Dictionary<double, Color> {
-						[60] = CurrentColor.CopyHsv (hue: 60),
-						[120] = CurrentColor.CopyHsv (hue: 120),
-						[180] = CurrentColor.CopyHsv (hue: 180),
-						[240] = CurrentColor.CopyHsv (hue: 240),
-						[300] = CurrentColor.CopyHsv (hue: 300),
-					}
-				)
-			)
-		);
-		hueSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor.CopyHsv (hue: args.Value);
-			UpdateView ();
-		};
-
-		ColorPickerSlider saturationSlider = new (
-			settings: cpsArgs with {
-				Max = 100,
-				Text = Translations.GetString ("Sat"),
-				InitialValue = ExtractTargetedColor (adjustable, true).ToHsv ().Sat * 100.0,
-			}
-		);
-		saturationSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => saturationSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor.CopyHsv (sat: 0),
-					CurrentColor.CopyHsv (sat: 1))
-			)
-		);
-		saturationSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor.CopyHsv (sat: args.Value / 100.0);
-			UpdateView ();
-		};
-
-		ColorPickerSlider valueSlider = new (
-			settings: cpsArgs with {
-				Max = 100,
-				Text = Translations.GetString ("Value"),
-				InitialValue = ExtractTargetedColor (adjustable, true).ToHsv ().Val * 100.0,
-			}
-		);
-		valueSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => valueSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor.CopyHsv (value: 0),
-					CurrentColor.CopyHsv (value: 1))
-			)
-		);
-		valueSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor.CopyHsv (value: args.Value / 100.0);
-			UpdateView ();
-		};
-
-		ColorPickerSlider redSlider = new (
-			settings: cpsArgs with {
-				Max = 255,
-				Text = Translations.GetString ("Red"),
-				InitialValue = ExtractTargetedColor (adjustable, true).R * 255.0,
-			}
-		);
-		redSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => redSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor with { R = 0 },
-					CurrentColor with { R = 1 })
-			)
-		);
-		redSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor with { R = args.Value / 255.0 };
-			UpdateView ();
-		};
-
-		ColorPickerSlider greenSlider = new (
-			settings: cpsArgs with {
-				Max = 255,
-				Text = Translations.GetString ("Green"),
-				InitialValue = ExtractTargetedColor (adjustable, true).G * 255.0,
-			}
-		);
-		greenSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => greenSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor with { G = 0 },
-					CurrentColor with { G = 1 })
-			)
-		);
-		greenSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor with { G = args.Value / 255.0 };
-			UpdateView ();
-		};
-
-		ColorPickerSlider blueSlider = new (
-			settings: cpsArgs with {
-				Max = 255,
-				Text = Translations.GetString ("Blue"),
-				InitialValue = ExtractTargetedColor (adjustable, true).B * 255.0,
-			}
-		);
-		blueSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => blueSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor with { B = 0 },
-					CurrentColor with { B = 1 })
-			)
-		);
-		blueSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor with { B = args.Value / 255.0 };
-			UpdateView ();
-		};
-
-		ColorPickerSlider alphaSlider = new (
-			settings: cpsArgs with {
-				Max = 255,
-				Text = Translations.GetString ("Alpha"),
-				InitialValue = ExtractTargetedColor (adjustable, true).A * 255.0,
-			}
-		);
-		alphaSlider.Gradient.SetDrawFunc (
-			(_, c, w, h) => alphaSlider.DrawGradient (
-				c,
-				w,
-				h,
-				ColorGradient.Create (
-					CurrentColor with { A = 0 },
-					CurrentColor with { A = 1 })
-			)
-		);
-		alphaSlider.OnValueChange += (sender, args) => {
-			CurrentColor = CurrentColor with { A = args.Value / 255.0 };
-			UpdateView ();
-		};
-
-		Gtk.Box slidersBox = new () { Spacing = spacing };
-		slidersBox.SetOrientation (Gtk.Orientation.Vertical);
+		Gtk.Box slidersBox = Gtk.Box.New (Gtk.Orientation.Vertical, spacing);
 		slidersBox.Append (hexBox);
 		slidersBox.Append (hueSlider);
 		slidersBox.Append (saturationSlider);
 		slidersBox.Append (valueSlider);
-		slidersBox.Append (new Gtk.Separator ());
+		slidersBox.Append (Gtk.Separator.New (Gtk.Orientation.Horizontal));
 		slidersBox.Append (redSlider);
 		slidersBox.Append (greenSlider);
 		slidersBox.Append (blueSlider);
-		slidersBox.Append (new Gtk.Separator ());
+		slidersBox.Append (Gtk.Separator.New (Gtk.Orientation.Horizontal));
 		slidersBox.Append (alphaSlider);
+
+		return new (
+			Box: slidersBox,
+			Hex: hexEntry,
+			Hue: hueSlider,
+			Saturation: saturationSlider,
+			Value: valueSlider,
+			Red: redSlider,
+			Green: greenSlider,
+			Blue: blueSlider,
+			Alpha: alphaSlider);
+	}
+
+	private static bool IsPrimary (int colorIndex) // TODO: Get rid of this
+		=> colorIndex == 0;
+
+	[MemberNotNull (nameof (top_box), nameof (swatch_box), nameof (color_display_list), nameof (color_display_box), nameof (color_display_swap))]
+	[MemberNotNull (nameof (swatch_recent), nameof (swatch_palette))]
+	[MemberNotNull (nameof (picker_surface_selector_box), nameof (picker_surface_box), nameof (picker_surface_overlay))]
+	[MemberNotNull (nameof (picker_surface), nameof (picker_surface_cursor), nameof (picker_surface_option_draw_value))]
+	[MemberNotNull (nameof (hex_entry), nameof (hue_slider), nameof (saturation_slider), nameof (value_slider), nameof (sliders_box))]
+	[MemberNotNull (nameof (red_slider), nameof (green_slider), nameof (blue_slider), nameof (alpha_slider))]
+	partial void Initialize ()
+	{
+		// Active palette contains the primary/secondary colors on the left of the color picker
+		#region Color Display
+
+		Gtk.ListBox colorDisplayList = Gtk.ListBox.New ();
+		colorDisplayList.SetSelectionMode (Gtk.SelectionMode.Single);
+
+		// Handle on select; index 0 -> primary; index 1 -> secondary
+		colorDisplayList.OnRowSelected += ((sender, args) => {
+			int colorIndex = args.Row?.GetIndex () ?? 0;
+			primary_selected = IsPrimary (colorIndex);
+			UpdateView ();
+		});
+
+		string label = Translations.GetString ("Click to switch between primary and secondary color.");
+		string shortcutLabel = Translations.GetString ("Shortcut key");
+		Gtk.Button colorDisplaySwap = Gtk.Button.NewFromIconName (Resources.StandardIcons.EditSwap);
+		colorDisplaySwap.TooltipText = $"{label} {shortcutLabel}: {"X"}";
+		colorDisplaySwap.FocusOnClick = false;
+		colorDisplaySwap.SetIconName (Resources.StandardIcons.EditSwap);
+		colorDisplaySwap.OnClicked += (sender, args) => CycleColors ();
+		colorDisplaySwap.SetVisible (false);
+
+		Gtk.Box colorDisplayBox = Gtk.Box.New (Gtk.Orientation.Vertical, spacing);
+		colorDisplayBox.Append (colorDisplaySwap);
+		colorDisplayBox.Append (colorDisplayList);
+
+		#endregion
+
+		// Picker surface; either is Hue & Sat (Color circle) or Sat & Val (Square)
+		// Also contains picker surface switcher + options
+
+		var pickerSurfaceControls = BuildPickerSurface ();
+
+		// Handles the ColorPickerSliders + Hex entry.
+
+		var colorSliders = BuildColorSliders ();
 
 		// 90% taken from SatusBarColorPaletteWidget
 		// todo: merge both
 
-		Gtk.DrawingArea swatchRecent = new () {
-			WidthRequest = 500,
-			HeightRequest = PaletteWidget.SWATCH_SIZE * PaletteWidget.PALETTE_ROWS,
-		};
+		Gtk.DrawingArea swatchRecent = Gtk.DrawingArea.New ();
+		swatchRecent.WidthRequest = 500;
+		swatchRecent.HeightRequest = PaletteWidget.SWATCH_SIZE * PaletteWidget.PALETTE_ROWS;
 		swatchRecent.SetDrawFunc (SwatchRecentDraw);
 
-		Gtk.DrawingArea swatchPalette = new () {
-			WidthRequest = 500,
-			HeightRequest = PaletteWidget.SWATCH_SIZE * PaletteWidget.PALETTE_ROWS,
-		};
+		Gtk.DrawingArea swatchPalette = Gtk.DrawingArea.New ();
+		swatchPalette.WidthRequest = 500;
+		swatchPalette.HeightRequest = PaletteWidget.SWATCH_SIZE * PaletteWidget.PALETTE_ROWS;
 		swatchPalette.SetDrawFunc (SwatchPaletteDraw);
 
-		Gtk.Box swatchBox = new () { Spacing = spacing };
-		swatchBox.SetOrientation (Gtk.Orientation.Vertical);
+		Gtk.Box swatchBox = Gtk.Box.New (Gtk.Orientation.Vertical, spacing);
 		swatchBox.Append (swatchRecent);
 		swatchBox.Append (swatchPalette);
-		swatchBox.SetVisible (showWatches);
 
 		Gtk.GestureDrag dragGesture = Gtk.GestureDrag.New ();
 		dragGesture.SetButton (0); // Listen for all mouse buttons.
@@ -577,13 +417,12 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		// Top part of the color picker.
 		// Includes palette, color surface, sliders/hex
 		// Basically, the not-swatches
-		Gtk.Box topBox = new () { Spacing = spacing };
+		Gtk.Box topBox = Gtk.Box.New (Gtk.Orientation.Horizontal, spacing);
 		topBox.Append (colorDisplayBox);
-		topBox.Append (pickerSurfaceBox);
-		topBox.Append (slidersBox);
+		topBox.Append (pickerSurfaceControls.Box);
+		topBox.Append (colorSliders.Box);
 
-		Gtk.Box mainVbox = new () { Spacing = spacing };
-		mainVbox.SetOrientation (Gtk.Orientation.Vertical);
+		Gtk.Box mainVbox = Gtk.Box.New (Gtk.Orientation.Vertical, spacing);
 		mainVbox.Append (topBox);
 		if (!DEFAULT_SMALL_MODE)
 			mainVbox.Append (swatchBox);
@@ -591,14 +430,6 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		Gtk.Box contentArea = this.GetContentAreaBox ();
 		contentArea.SetAllMargins (DEFAULT_MARGINS);
 		contentArea.Append (mainVbox);
-
-		if (livePalette) {
-
-			palette.PrimaryColorChanged += PrimaryChangeHandler;
-			palette.SecondaryColorChanged += SecondaryChangeHandler;
-			IsActivePropertyDefinition.Notify (this, ActiveWindowChangeHandler);
-			OnResponse += ColorPickerDialog_OnResponse;
-		}
 
 		// --- Initialization (Gtk.Widget)
 
@@ -612,51 +443,143 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 
 		// --- Initialization (Gtk.Window)
 
-		SetTitlebar (titleBar);
-
-		Title = Translations.GetString (windowTitle);
-		TransientFor = parentWindow;
 		Modal = false;
 		IconName = Resources.Icons.ImageResizeCanvas;
 		DefaultWidth = 1;
 		DefaultHeight = 1;
 
-		// --- Initialization (Gtk.Dialog)
-
-		this.SetDefaultResponse (Gtk.ResponseType.Cancel);
-
 		// --- References to keep
 
-		Colors = adjustable;
+		hue_slider = colorSliders.Hue;
+		saturation_slider = colorSliders.Saturation;
+		value_slider = colorSliders.Value;
 
-		primary_selected = primarySelected;
-		original_colors = adjustable;
+		red_slider = colorSliders.Red;
+		green_slider = colorSliders.Green;
+		blue_slider = colorSliders.Blue;
+		alpha_slider = colorSliders.Alpha;
 
-		hue_slider = hueSlider;
-		saturation_slider = saturationSlider;
-		value_slider = valueSlider;
-
-		red_slider = redSlider;
-		green_slider = greenSlider;
-		blue_slider = blueSlider;
-		alpha_slider = alphaSlider;
-
-		color_displays = colorDisplays;
+		color_display_swap = colorDisplaySwap;
+		color_display_list = colorDisplayList;
 		color_display_box = colorDisplayBox;
-		hex_entry = hexEntry;
-		this.palette = palette;
-		picker_surface = pickerSurface;
-		picker_surface_box = pickerSurfaceBox;
-		picker_surface_cursor = pickerSurfaceCursor;
-		picker_surface_overlay = pickerSurfaceOverlay;
-		picker_surface_selector_box = pickerSurfaceSelectorBox;
-		picker_surface_option_draw_value = pickerSurfaceOptionDrawValue;
-		show_swatches = showWatches;
-		sliders_box = slidersBox;
+		hex_entry = colorSliders.Hex;
+		picker_surface = pickerSurfaceControls.Surface;
+		picker_surface_box = pickerSurfaceControls.Box;
+		picker_surface_cursor = pickerSurfaceControls.Cursor;
+		picker_surface_overlay = pickerSurfaceControls.Overlay;
+		picker_surface_selector_box = pickerSurfaceControls.SelectorBox;
+		picker_surface_option_draw_value = pickerSurfaceControls.DrawValueOption;
+		sliders_box = colorSliders.Box;
 		swatch_box = swatchBox;
 		swatch_recent = swatchRecent;
 		swatch_palette = swatchPalette;
 		top_box = topBox;
+	}
+
+	private void CreateTitleBar ()
+	{
+		Gtk.Button resetButton = Gtk.Button.NewWithLabel (Translations.GetString ("Reset"));
+		resetButton.FocusOnClick = false;
+		resetButton.OnClicked += OnResetButtonClicked;
+
+		Gtk.Button shrinkButton = Gtk.Button.New ();
+		shrinkButton.FocusOnClick = false;
+		shrinkButton.OnClicked += OnShrinkButtonClicked;
+		shrinkButton.SetIconName (
+			DEFAULT_SMALL_MODE
+				? Resources.StandardIcons.WindowMaximize
+				: Resources.StandardIcons.WindowMinimize);
+
+		Gtk.Button okButton = Gtk.Button.NewWithLabel (Translations.GetString ("OK"));
+		okButton.ReceivesDefault = true;
+		okButton.OnClicked += OnOkButtonClicked;
+		okButton.AddCssClass (AdwaitaStyles.SuggestedAction);
+
+		Gtk.Button cancelButton = Gtk.Button.NewWithLabel (Translations.GetString ("Cancel"));
+		cancelButton.OnClicked += OnCancelButtonClicked;
+
+		Gtk.HeaderBar titleBar = Gtk.HeaderBar.New ();
+		titleBar.PackStart (resetButton);
+		titleBar.PackStart (shrinkButton);
+		titleBar.PackEnd (okButton);
+		titleBar.PackEnd (cancelButton);
+		titleBar.SetShowTitleButtons (false);
+
+		SetTitlebar (titleBar);
+
+		SetDefaultWidget (okButton);
+		okButton.GrabFocus ();
+	}
+
+	private void Configure (
+		Gtk.Window? parentWindow,
+		IPaletteService palette,
+		ColorPick adjustable,
+		bool primarySelected, // TODO: Get rid of this
+		bool livePalette,
+		string windowTitle)
+	{
+		bool showSwatches = !livePalette;
+		swatch_box.SetVisible (showSwatches);
+
+		ImmutableArray<Gtk.DrawingArea> colorDisplays = CreateColorDisplays (adjustable);
+		foreach (var colorDisplay in colorDisplays)
+			color_display_list.Append (colorDisplay);
+
+		if (adjustable is PaletteColors paletteColors)
+			color_display_swap.SetVisible (true);
+
+		TransientFor = parentWindow;
+		Title = windowTitle;
+
+		if (livePalette) {
+			palette.PrimaryColorChanged += PrimaryChangeHandler;
+			palette.SecondaryColorChanged += SecondaryChangeHandler;
+			IsActivePropertyDefinition.Notify (this, ActiveWindowChangeHandler);
+			OnCloseRequest += HandleCloseRequest;
+		}
+
+		Color initialColor = ExtractTargetedColor (adjustable, primarySelected);
+
+		color_displays = colorDisplays;
+		this.palette = palette;
+		show_swatches = showSwatches;
+		primary_selected = primarySelected;
+		original_colors = adjustable;
+		Colors = adjustable;
+
+		hue_slider.Color = initialColor;
+		saturation_slider.Color = initialColor;
+		value_slider.Color = initialColor;
+		red_slider.Color = initialColor;
+		green_slider.Color = initialColor;
+		blue_slider.Color = initialColor;
+		alpha_slider.Color = initialColor;
+
+		// Set initially selected row at the end since this triggers events.
+		color_display_list.SelectRow (color_display_list.GetRowAtIndex (primarySelected ? 0 : 1));
+
+		CreateTitleBar ();
+	}
+
+	/// <param name="parentWindow">The dialog's parent window.</param>
+	/// <param name="palette">Palette service.</param>
+	/// <param name="adjustable">Palette of adjustable </param>
+	/// <param name="primarySelected"></param>
+	/// <param name="livePalette">Determines modality of the dialog and live palette behaviour. If true, dialog will not block rest of app and will update
+	/// the current palette as the color is changed.</param>
+	/// <param name="windowTitle">Title of the dialog.</param>
+	public static ColorPickerDialog New (
+		Gtk.Window? parentWindow,
+		IPaletteService palette,
+		ColorPick adjustable,
+		bool primarySelected, // TODO: Get rid of this
+		bool livePalette,
+		string windowTitle)
+	{
+		ColorPickerDialog dialog = NewWithProperties ([]);
+		dialog.Configure (parentWindow, palette, adjustable, primarySelected, livePalette, windowTitle);
+		return dialog;
 	}
 
 	ImmutableArray<Gtk.DrawingArea> CreateColorDisplays (ColorPick pick)
@@ -665,7 +588,7 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 
 			case SingleColor singleColors:
 
-				Gtk.DrawingArea singleColorDisplay = new ();
+				Gtk.DrawingArea singleColorDisplay = Gtk.DrawingArea.New ();
 				singleColorDisplay.SetSizeRequest (palette_display_size, palette_display_size);
 				singleColorDisplay.SetDrawFunc ((area, context, width, height) => DrawPaletteDisplay (context, ((SingleColor) Colors).Color));
 
@@ -673,13 +596,15 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 
 			case PaletteColors paletteColors:
 
-				Gtk.DrawingArea primaryColorDisplay = new ();
+				Gtk.DrawingArea primaryColorDisplay = Gtk.DrawingArea.New ();
 				primaryColorDisplay.SetSizeRequest (palette_display_size, palette_display_size);
 				primaryColorDisplay.SetDrawFunc ((area, context, width, height) => DrawPaletteDisplay (context, ((PaletteColors) Colors).Primary));
+				primaryColorDisplay.SetTooltipText (Translations.GetString ("Click to select primary color."));
 
-				Gtk.DrawingArea secondaryColorDisplay = new ();
+				Gtk.DrawingArea secondaryColorDisplay = Gtk.DrawingArea.New ();
 				secondaryColorDisplay.SetSizeRequest (palette_display_size, palette_display_size);
 				secondaryColorDisplay.SetDrawFunc ((area, context, width, height) => DrawPaletteDisplay (context, ((PaletteColors) Colors).Secondary));
+				secondaryColorDisplay.SetTooltipText (Translations.GetString ("Click to select secondary color."));
 
 				return [primaryColorDisplay, secondaryColorDisplay];
 			default:
@@ -716,22 +641,16 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 			g.FillRectangle (PaletteWidget.GetSwatchBounds (palette, i, paletteRect), currentPalette.Colors[i]);
 	}
 
-	void ColorPickerDialog_OnResponse (Gtk.Dialog _, ResponseSignalArgs args)
+	bool HandleCloseRequest (Gtk.Window window, EventArgs args)
 	{
 		// Remove event handlers on exit (in particular, we don't want to handle the
 		// 'is-active' property changing as the dialog is being closed (bug #1390)).
-
-		Gtk.ResponseType response = (Gtk.ResponseType) args.ResponseId;
-
-		// Don't attempt to remove the signals again when the dialog is deleted, which
-		// triggers Gtk.ResponseType.DeleteEvent.
-
-		if (response != Gtk.ResponseType.Cancel && response != Gtk.ResponseType.Ok)
-			return;
-
 		palette.PrimaryColorChanged -= PrimaryChangeHandler;
 		palette.SecondaryColorChanged -= SecondaryChangeHandler;
 		IsActivePropertyDefinition.Unnotify (this, ActiveWindowChangeHandler);
+
+		// Return false to allow the dialog to continue closing.
+		return false;
 	}
 
 	void ActiveWindowChangeHandler (object? _, NotifySignalArgs __)
@@ -835,9 +754,13 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		Gtk.EventControllerKey _,
 		Gtk.EventControllerKey.KeyPressedSignalArgs e)
 	{
-		if (e.GetKey ().Value == Gdk.Constants.KEY_x)
+		if (e.GetKey ().Value == Gdk.Constants.KEY_x) {
 			CycleColors ();
-		return true;
+			return true;
+		}
+
+		// Allow the key to be handled elsewhere (e.g. Esc for closing the dialog).
+		return false;
 	}
 
 	private void HexEntry_OnChanged (Gtk.Editable sender, EventArgs _)
@@ -889,29 +812,26 @@ public sealed class ColorPickerDialog : Gtk.Dialog
 		UpdateView ();
 	}
 
-
 	private void UpdateView ()
 	{
 		// Redraw picker surfaces
 		picker_surface_cursor.QueueDraw ();
 		picker_surface.QueueDraw ();
 
-		// Redraw cps
-		HsvColor hsv = CurrentColor.ToHsv ();
-
-		hue_slider.SetValue (hsv.Hue);
-		saturation_slider.SetValue (hsv.Sat * 100.0);
-		value_slider.SetValue (hsv.Val * 100.0);
-
-		red_slider.SetValue (CurrentColor.R * 255.0);
-		green_slider.SetValue (CurrentColor.G * 255.0);
-		blue_slider.SetValue (CurrentColor.B * 255.0);
-		alpha_slider.SetValue (CurrentColor.A * 255.0);
+		// Update sliders with current color
+		Color current = CurrentColor;
+		hue_slider.Color = current;
+		saturation_slider.Color = current;
+		value_slider.Color = current;
+		red_slider.Color = current;
+		green_slider.Color = current;
+		blue_slider.Color = current;
+		alpha_slider.Color = current;
 
 
 		// Update hex
 		if (GetFocus ()?.Parent != hex_entry)
-			hex_entry.SetText (CurrentColor.ToHex ());
+			hex_entry.SetText (current.ToHex ());
 
 		// Redraw palette displays
 		foreach (var display in color_displays)

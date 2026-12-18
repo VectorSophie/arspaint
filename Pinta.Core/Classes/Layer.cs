@@ -92,36 +92,20 @@ public class Layer : ObservableObject
 
 	public void FlipHorizontal ()
 	{
-		ImageSurface dest = CairoExtensions.CreateImageSurface (
-			Format.Argb32,
-			Surface.Width,
-			Surface.Height);
-
-		using Context g = new (dest);
-
-		g.SetMatrix (CairoExtensions.CreateMatrix (-1, 0, 0, 1, Surface.Width, 0));
-		g.SetSourceSurface (Surface, 0, 0);
-
-		g.Paint ();
-
-		Surface = dest;
+		Size size = Surface.GetSize ();
+		ApplyTransform (
+			CairoExtensions.CreateMatrix (-1, 0, 0, 1, size.Width, 0),
+			size,
+			size);
 	}
 
 	public void FlipVertical ()
 	{
-		ImageSurface dest = CairoExtensions.CreateImageSurface (
-			Format.Argb32,
-			Surface.Width,
-			Surface.Height);
-
-		using Context g = new (dest);
-
-		g.SetMatrix (CairoExtensions.CreateMatrix (1, 0, 0, -1, 0, Surface.Height));
-		g.SetSourceSurface (Surface, 0, 0);
-
-		g.Paint ();
-
-		Surface = dest;
+		Size size = Surface.GetSize ();
+		ApplyTransform (
+			CairoExtensions.CreateMatrix (1, 0, 0, -1, 0, size.Height),
+			size,
+			size);
 	}
 
 	public void Draw (Context ctx)
@@ -191,6 +175,18 @@ public class Layer : ObservableObject
 		g.Paint ();
 
 		Surface = dest;
+	}
+
+	public void Rotate (DegreesAngle angle, Size oldSize, Size newSize)
+	{
+		RadiansAngle radians = angle.ToRadians ();
+
+		Matrix xform = CairoExtensions.CreateIdentityMatrix ();
+		xform.Translate (newSize.Width / 2.0, newSize.Height / 2.0);
+		xform.Rotate (radians.Radians);
+		xform.Translate (-oldSize.Width / 2.0, -oldSize.Height / 2.0);
+
+		ApplyTransform (xform, oldSize, newSize);
 	}
 
 	public static Size RotateDimensions (Size originalSize, DegreesAngle angle)

@@ -35,18 +35,14 @@ public sealed class CloudsEffect : BaseEffect
 		=> (CloudsData) EffectData!;  // NRT - Set in constructor
 
 	private readonly IPaletteService palette;
-	private readonly IWorkspaceService workspace;
-	private readonly IChromeService chrome;
 	public CloudsEffect (IServiceProvider services)
 	{
-		chrome = services.GetService<IChromeService> ();
 		palette = services.GetService<IPaletteService> ();
-		workspace = services.GetService<IWorkspaceService> ();
 		EffectData = new CloudsData ();
 	}
 
-	public override Task<bool> LaunchConfiguration ()
-		=> chrome.LaunchSimpleEffectDialog (this, workspace);
+	public override Task<bool> LaunchConfiguration (ILivePreviewSession session)
+		=> session.LaunchSimpleEffectDialog ();
 
 	private readonly record struct CloudsSettings (
 		int Scale,
@@ -146,12 +142,20 @@ public sealed class CloudsEffect : BaseEffect
 		public ColorSchemeSource ColorSchemeSource { get; set; } = ColorSchemeSource.SelectedColors;
 
 		[Caption ("Color Scheme")]
+		[VisibleWhen (nameof (ShowColorScheme))]
 		public PresetGradients ColorScheme { get; set; } = PresetGradients.BeautifulItaly;
 
 		[Caption ("Random Color Scheme Seed")]
+		[VisibleWhen (nameof (ShowColorSchemeSeed))]
 		public RandomSeed ColorSchemeSeed { get; set; } = new (0);
 
 		[Caption ("Reverse Color Scheme")]
 		public bool ReverseColorScheme { get; set; } = false;
+
+		[Skip]
+		public bool ShowColorScheme => ColorSchemeSource == ColorSchemeSource.PresetGradient;
+
+		[Skip]
+		public bool ShowColorSchemeSeed => ColorSchemeSource == ColorSchemeSource.Random;
 	}
 }

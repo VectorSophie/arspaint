@@ -1,22 +1,22 @@
-// 
+//
 // PasteAction.cs
-//  
+//
 // Author:
 //       Jonathan Pobst <monkey@jpobst.com>
 //       Cameron White <cameronwhite91@gmail.com>
-// 
+//
 // Copyright (c) 2012 Jonathan Pobst, Cameron White
-// 
+//
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -130,6 +130,15 @@ internal sealed class PasteAction : IActionHandler
 		// Commit any unfinished tool actions
 		tools.Commit ();
 
+		// If the image was copied from Pinta, look for our extra metadata.
+		ClipboardImageMetadata? metadata = null;
+		try {
+			GObject.Value metadataValue = await cb.ReadValueAsync (ClipboardImageMetadata.GetGType (), 0);
+			metadata = (ClipboardImageMetadata?) metadataValue.GetObject ();
+		} catch (GLib.GException e) when (e.Matches (Gio.IOErrorEnum.NotSupported)) {
+			// If the clipboard didn't have this data, continue on.
+		}
+
 		Gdk.Texture? cb_texture = await cb.ReadTextureAsync ();
 		if (cb_texture is null) {
 			await ShowClipboardEmptyDialog (chrome);
@@ -159,6 +168,11 @@ internal sealed class PasteAction : IActionHandler
 				return;
 		}
 
+		// If we copied the image from Pinta, default to pasting at that same location
+		if (metadata != null) {
+			pastePosition = metadata.Position;
+		}
+
 		// If the pasted image would fall off bottom- or right-
 		// side of image, adjust paste position
 		pastePosition = new PointI (
@@ -170,7 +184,6 @@ internal sealed class PasteAction : IActionHandler
 		// layer and record it's creation in the history
 		if (toNewLayer) {
 			var l = doc.Layers.AddNewLayer (string.Empty);
-			doc.Layers.SetCurrentUserLayer (l);
 			paste_action.Push (new AddLayerHistoryItem (Resources.Icons.LayerNew, Translations.GetString ("Add New Layer"), doc.Layers.IndexOf (l)));
 		}
 
@@ -193,7 +206,23 @@ internal sealed class PasteAction : IActionHandler
 
 		var old_selection = doc.Selection.Clone ();
 
-		doc.Selection.CreateRectangleSelection (new RectangleD ((PointD) pastePosition, cb_image.Width, cb_image.Height));
+		if (metadata is not null) {
+			// If the image was copied from Pinta, load the previous selection.
+			// We might need to offset the selection if the paste location changed.
+			if (pastePosition != metadata.Position) {
+				Cairo.Matrix transform = CairoExtensions.CreateIdentityMatrix ();
+				transform.Translate (
+					pastePosition.X - metadata.Position.X,
+					pastePosition.Y - metadata.Position.Y);
+				doc.Selection = metadata.Selection.Transform (transform);
+			} else {
+				doc.Selection = metadata.Selection.Clone ();
+			}
+		} else {
+			// Otherwise, just select the whole pasted image.
+			doc.Selection.CreateRectangleSelection (new RectangleD ((PointD) pastePosition, cb_image.Width, cb_image.Height));
+		}
+
 		doc.Selection.Visible = true;
 
 		doc.Workspace.Invalidate ();

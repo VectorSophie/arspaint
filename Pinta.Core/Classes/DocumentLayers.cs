@@ -82,7 +82,7 @@ public sealed class DocumentLayers
 
 	/// <summary>
 	/// Creates a new layer and adds it to the Layer collection after the
-	/// currently selected layer.
+	/// currently selected layer, making it the new selected layer.
 	/// </summary>
 	public UserLayer AddNewLayer (string name)
 	{
@@ -91,14 +91,12 @@ public sealed class DocumentLayers
 			? CreateLayer ()
 			: CreateLayer (name);
 
-		user_layers.Insert (CurrentUserLayerIndex + 1, layer);
-
-		if (user_layers.Count == 1)
-			CurrentUserLayerIndex = 0;
+		user_layers.Insert (++CurrentUserLayerIndex, layer);
 
 		layer.PropertyChanged += RaiseLayerPropertyChangedEvent;
 
-		LayerAdded?.Invoke (this, new IndexEventArgs (user_layers.Count - 1));
+		LayerAdded?.Invoke (this, new IndexEventArgs (CurrentUserLayerIndex));
+		SelectedLayerChanged?.Invoke (this, EventArgs.Empty);
 
 		return layer;
 	}
@@ -175,7 +173,7 @@ public sealed class DocumentLayers
 		user_layers.RemoveAt (index);
 
 		// Only change this if this wasn't already the bottom layer
-		if (CurrentUserLayerIndex > 0)
+		if (CurrentUserLayerIndex > 0 && index <= CurrentUserLayerIndex)
 			CurrentUserLayerIndex--;
 
 		layer.PropertyChanged -= RaiseLayerPropertyChangedEvent;
@@ -212,12 +210,16 @@ public sealed class DocumentLayers
 
 		layer.Hidden = source.Hidden;
 		layer.Opacity = source.Opacity;
+		layer.BlendMode = source.BlendMode;
 
 		user_layers.Insert (++CurrentUserLayerIndex, layer);
 
 		layer.PropertyChanged += RaiseLayerPropertyChangedEvent;
 
 		LayerAdded?.Invoke (this, new IndexEventArgs (CurrentUserLayerIndex));
+		SelectedLayerChanged?.Invoke (this, EventArgs.Empty);
+
+		document.Workspace.Invalidate ();
 
 		return layer;
 	}
@@ -347,6 +349,8 @@ public sealed class DocumentLayers
 		DeleteLayer (index);
 		Insert (layer, index - 1);
 
+		CurrentUserLayerIndex = index - 1;
+
 		SelectedLayerChanged?.Invoke (this, EventArgs.Empty);
 
 		document.Workspace.Invalidate ();
@@ -357,7 +361,7 @@ public sealed class DocumentLayers
 	/// </summary>
 	public void MoveCurrentLayerUp ()
 	{
-		if (CurrentUserLayerIndex == user_layers.Count)
+		if (CurrentUserLayerIndex >= user_layers.Count - 1)
 			throw new InvalidOperationException ("Cannot move layer up because current layer is the top layer.");
 
 		UserLayer layer = CurrentUserLayer;

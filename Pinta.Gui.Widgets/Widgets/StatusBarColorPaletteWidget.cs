@@ -34,7 +34,8 @@ using Pinta.Core;
 
 namespace Pinta.Gui.Widgets;
 
-public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
+[GObject.Subclass<Gtk.DrawingArea>]
+public sealed partial class StatusBarColorPaletteWidget
 {
 	private static bool color_picker_active = false;
 
@@ -43,24 +44,17 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 	private readonly RectangleD swap_rect = new (27, 2, 15, 15);
 	private readonly RectangleD reset_rect = new (2, 27, 15, 15);
 
-	private readonly IChromeService chrome;
-	private readonly IPaletteService palette;
+	private IChromeService chrome = null!; // NRT - set by factory method
+	private IPaletteService palette = null!;
+	private ISystemService system = null!;
 
 	private RectangleD palette_rect;
 	private RectangleD recent_palette_rect;
 
-	public StatusBarColorPaletteWidget (IChromeService chrome, IPaletteService palette)
+	partial void Initialize ()
 	{
-		this.chrome = chrome;
-		this.palette = palette;
-
 		HasTooltip = true;
 		OnQueryTooltip += HandleQueryTooltip;
-
-		palette.PrimaryColorChanged += new EventHandler (Palette_ColorChanged);
-		palette.SecondaryColorChanged += new EventHandler (Palette_ColorChanged);
-		palette.RecentColorsChanged += new EventHandler (Palette_ColorChanged);
-		palette.CurrentPalette.PaletteChanged += new EventHandler (Palette_ColorChanged);
 
 		HeightRequest = PaletteWidget.WIDGET_HEIGHT;
 
@@ -71,13 +65,32 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 		Gtk.GestureClick click_gesture = Gtk.GestureClick.New ();
 		click_gesture.SetButton (0); // Listen for all mouse buttons.
 		click_gesture.OnReleased += (_, e) => {
-			HandleClick (new PointD (e.X, e.Y), click_gesture.GetCurrentButton ());
+			HandleClick (new PointD (e.X, e.Y), click_gesture.GetCurrentButton (), click_gesture.GetCurrentEventState ());
 			click_gesture.SetState (Gtk.EventSequenceState.Claimed);
 		};
 		AddController (click_gesture);
 	}
 
-	private async void HandleClick (PointD point, uint button)
+	private void Configure (IChromeService chrome, IPaletteService palette, ISystemService system)
+	{
+		this.chrome = chrome;
+		this.palette = palette;
+		this.system = system;
+
+		palette.PrimaryColorChanged += new EventHandler (Palette_ColorChanged);
+		palette.SecondaryColorChanged += new EventHandler (Palette_ColorChanged);
+		palette.RecentColorsChanged += new EventHandler (Palette_ColorChanged);
+		palette.CurrentPalette.PaletteChanged += new EventHandler (Palette_ColorChanged);
+	}
+
+	public static StatusBarColorPaletteWidget New (IChromeService chrome, IPaletteService palette, ISystemService system)
+	{
+		StatusBarColorPaletteWidget widget = NewWithProperties ([]);
+		widget.Configure (chrome, palette, system);
+		return widget;
+	}
+
+	private async void HandleClick (PointD point, uint button, Gdk.ModifierType state)
 	{
 		var element = GetElementAtPoint (point);
 
@@ -138,11 +151,13 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 				if (index < 0)
 					break;
 
+				bool isCtrlPressed = state.IsControlPressed ();
 				if (button == GtkExtensions.MOUSE_RIGHT_BUTTON) {
 					palette.SecondaryColor = palette.CurrentPalette.Colors[index];
-				} else if (button == GtkExtensions.MOUSE_LEFT_BUTTON) {
+				} else if (button == GtkExtensions.MOUSE_LEFT_BUTTON && !isCtrlPressed) {
 					palette.PrimaryColor = palette.CurrentPalette.Colors[index];
-				} else {
+				} else if (button == GtkExtensions.MOUSE_MIDDLE_BUTTON ||
+					   (button == GtkExtensions.MOUSE_LEFT_BUTTON && isCtrlPressed)) {
 					SingleColor pick = new (palette.CurrentPalette.Colors[index]);
 					var colors = await GetUserChosenColor (
 						pick,
@@ -305,20 +320,32 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 		string? text = null;
 		PointD point = new (args.X, args.Y);
 
+		static string BuildColorTooltip (Color color, string tooltip) => Translations.GetString ("Color") + $": #{color.ToHex ()}\n\n" + tooltip;
+
 		switch (GetElementAtPoint (point)) {
 			case WidgetElement.Palette:
-				if (PaletteWidget.GetSwatchAtLocation (palette, point, palette_rect) >= 0)
-					text = Translations.GetString ("Left click to set primary color. Right click to set secondary color. Middle click to choose palette color.");
+				int paletteIndex = PaletteWidget.GetSwatchAtLocation (palette, point, palette_rect);
+				if (paletteIndex >= 0) {
+					text = BuildColorTooltip (palette.CurrentPalette.Colors[paletteIndex],
+					// Translators: {0} is 'Ctrl', or a platform-specific key such as 'Command' on macOS.
+					Translations.GetString ("Left click to set primary color. Right click to set secondary color. Middle click or press {0} and left click to choose palette color.",
+						system.CtrlLabel ()));
+				}
 				break;
 			case WidgetElement.RecentColorsPalette:
-				if (PaletteWidget.GetSwatchAtLocation (palette, point, recent_palette_rect, true) >= 0)
-					text = Translations.GetString ("Left click to set primary color. Right click to set secondary color.");
+				int recentColorsIndex = PaletteWidget.GetSwatchAtLocation (palette, point, recent_palette_rect, true);
+				if (recentColorsIndex >= 0) {
+					text = BuildColorTooltip (palette.RecentlyUsedColors[recentColorsIndex],
+					Translations.GetString ("Left click to set primary color. Right click to set secondary color."));
+				}
 				break;
 			case WidgetElement.PrimaryColor:
-				text = Translations.GetString ("Click to select primary color.");
+				text = BuildColorTooltip (palette.PrimaryColor,
+				Translations.GetString ("Click to select primary color."));
 				break;
 			case WidgetElement.SecondaryColor:
-				text = Translations.GetString ("Click to select secondary color.");
+				text = BuildColorTooltip (palette.SecondaryColor,
+				Translations.GetString ("Click to select secondary color."));
 				break;
 			case WidgetElement.SwapColors:
 				string label = Translations.GetString ("Click to switch between primary and secondary color.");
@@ -344,13 +371,13 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 
 	private async Task<PaletteColors?> RunColorPicker (bool primarySelected)
 	{
-		using ColorPickerDialog colorPicker = new (
+		using ColorPickerDialog colorPicker = ColorPickerDialog.New (
 			chrome.MainWindow,
 			palette,
 			new PaletteColors (palette.PrimaryColor, palette.SecondaryColor),
 			primarySelected,
 			true,
-			Translations.GetString ("Color Picker"));
+			Translations.GetString ("Choose Colors"));
 
 		Gtk.ResponseType response = await colorPicker.RunAsync ();
 
@@ -365,7 +392,7 @@ public sealed class StatusBarColorPaletteWidget : Gtk.DrawingArea
 		SingleColor colors,
 		string title)
 	{
-		using ColorPickerDialog dialog = new (
+		using ColorPickerDialog dialog = ColorPickerDialog.New (
 			chrome.MainWindow,
 			palette,
 			colors,

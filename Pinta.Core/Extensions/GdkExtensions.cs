@@ -25,6 +25,8 @@
 // THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Cairo;
@@ -87,7 +89,24 @@ public static class GdkExtensions
 	public static Gdk.Texture CreateIconWithShape (
 		string imgName,
 		CursorShape shape,
+		double scale,
 		int shapeWidth,
+		int imgToShapeX,
+		int imgToShapeY,
+		out int shapeX,
+		out int shapeY)
+	{
+		Gdk.Texture result = CreateIconWithShape (imgName, shape, scale, shapeWidth, shapeWidth, 0, imgToShapeX, imgToShapeY, out shapeX, out shapeY);
+		return result;
+	}
+
+	public static Gdk.Texture CreateIconWithShape (
+		string imgName,
+		CursorShape shape,
+		double scale,
+		int shapeWidth,
+		int shapeHeight,
+		int shapeAngle,
 		int imgToShapeX,
 		int imgToShapeY,
 		out int shapeX,
@@ -97,11 +116,13 @@ public static class GdkExtensions
 
 		double zoom =
 			(PintaCore.Workspace.HasOpenDocuments)
-			? Math.Min (30d, PintaCore.Workspace.ActiveDocument.Workspace.Scale)
+			? Math.Min (30d, scale)
 			: 1d;
 
 		int clampedWidth = (int) Math.Min (800d, shapeWidth * zoom);
 		int halfOfShapeWidth = clampedWidth / 2;
+		int clampedHeight = (int) Math.Min (800d, shapeHeight * zoom);
+		int halfOfShapeHeight = clampedHeight / 2;
 
 		// Calculate bounding boxes around the both image and shape
 		// relative to the image top-left corner.
@@ -109,10 +130,10 @@ public static class GdkExtensions
 		RectangleI imgBBox = new (0, 0, img.Width, img.Height);
 
 		RectangleI initialShapeBBox = new (
-			imgToShapeX - halfOfShapeWidth,
-			imgToShapeY - halfOfShapeWidth,
-			clampedWidth,
-			clampedWidth);
+			imgToShapeX - Math.Max (halfOfShapeWidth, halfOfShapeHeight),
+			imgToShapeY - Math.Max (halfOfShapeWidth, halfOfShapeHeight),
+			Math.Max (clampedWidth, clampedHeight),
+			Math.Max (clampedWidth, clampedHeight));
 
 		// Inflate shape bounding box to allow for anti-aliasing
 		RectangleI inflatedBBox = initialShapeBBox.Inflated (2, 2);
@@ -138,15 +159,15 @@ public static class GdkExtensions
 		using Context g = new (i);
 
 		// Don't show shape if shapeWidth less than 3,
-		if (clampedWidth > 3) {
+		if (clampedHeight > 3) {
 
 			int diam = Math.Max (1, clampedWidth - 2);
 
 			RectangleD shapeRect = new (
 				shapeX - halfOfShapeWidth,
-				shapeY - halfOfShapeWidth,
+				shapeY - halfOfShapeHeight,
 				diam,
-				diam);
+				clampedHeight);
 
 			Color outerColor = new (255, 255, 255, 0.75);
 			Color innerColor = new (0, 0, 0);
@@ -158,9 +179,17 @@ public static class GdkExtensions
 					g.DrawEllipse (shapeRect, innerColor, 1);
 					break;
 				case CursorShape.Rectangle:
-					g.DrawRectangle (shapeRect, outerColor, 1);
-					shapeRect = shapeRect.Inflated (-1, -1);
-					g.DrawRectangle (shapeRect, innerColor, 1);
+					if (shapeAngle == 0) {
+						g.DrawRectangle (shapeRect, outerColor, 1);
+						shapeRect = shapeRect.Inflated (-1, -1);
+						g.DrawRectangle (shapeRect, innerColor, 1);
+					} else {
+						PointD[] pointsOfRotatedRectangle = RotateRectangle (shapeRect, shapeAngle);
+						shapeRect = shapeRect.Inflated (-1, -1);
+						PointD[] pointsOfInflatedRotatedRectangle = RotateRectangle (shapeRect, shapeAngle);
+						g.DrawPolygonal (new ReadOnlySpan<PointD> (pointsOfRotatedRectangle), outerColor, LineCap.Butt);
+						g.DrawPolygonal (new ReadOnlySpan<PointD> ([.. pointsOfInflatedRotatedRectangle, pointsOfInflatedRotatedRectangle[0]]), innerColor, LineCap.Butt);
+					}
 					break;
 			}
 		}
@@ -171,7 +200,7 @@ public static class GdkExtensions
 		g.SetSourceSurface (img_surf, imgX, imgY);
 		g.Paint ();
 
-		return Gdk.Texture.NewForPixbuf (i.ToPixbuf ());
+		return i.ToTexture ();
 	}
 
 	// TODO-GTK4 (bindings, unsubmitted) - need gir.core async bindings for Gdk.Clipboard
@@ -202,11 +231,35 @@ public static class GdkExtensions
 		return tcs.Task;
 	}
 
+	// TODO-GTK4 (bindings, unsubmitted) - need gir.core async bindings for Gdk.Clipboard
 	/// <summary>
-	/// Helper function to set the clipboard's contents to an image.
+	/// Async wrapper to obtain a GObject.Value of the specified type from the clipboard.
 	/// </summary>
-	public static void SetImage (this Gdk.Clipboard clipboard, Cairo.ImageSurface surf)
-		=> clipboard.SetTexture (Gdk.Texture.NewForPixbuf (surf.ToPixbuf ()));
+	public static Task<GObject.Value> ReadValueAsync (this Gdk.Clipboard clipboard, GObject.Type type, int io_priority)
+	{
+		TaskCompletionSource<GObject.Value> tcs = new ();
+
+		Gdk.Internal.Clipboard.ReadValueAsync (
+			clipboard.Handle.DangerousGetHandle (),
+			type, io_priority,
+			IntPtr.Zero,
+			new Gio.Internal.AsyncReadyCallbackAsyncHandler ((_, args, _) => {
+
+				GObject.Internal.ValueUnownedHandle result = Gdk.Internal.Clipboard.ReadValueFinish (
+					clipboard.Handle.DangerousGetHandle (),
+					args.Handle.DangerousGetHandle (),
+					out var error);
+
+				if (!error.IsInvalid)
+					tcs.SetException (new GLib.GException (error));
+				else
+					tcs.SetResult (new GObject.Value (result.OwnedCopy ()));
+
+			}).NativeCallback,
+			IntPtr.Zero);
+
+		return tcs.Task;
+	}
 
 	/// <summary>
 	/// Helper function to return the clipboard for the default display.
@@ -283,5 +336,35 @@ public static class GdkExtensions
 			Green = (float) color.G,
 			Alpha = (float) color.A
 		};
+	}
+
+	private static PointD[] RotateRectangle (RectangleD rectangle, int angle_in_degrees)
+	{
+		float angle_in_radians = float.DegreesToRadians (-angle_in_degrees);
+		Matrix3x2D rotation = Matrix3x2D.CreateRotation (new RadiansAngle (angle_in_radians), rectangle.GetCenter ());
+		return [
+			rectangle.Location ().Transformed (rotation),
+			new PointD (rectangle.Location ().X, rectangle.EndLocation ().Y).Transformed (rotation),
+			rectangle.EndLocation ().Transformed (rotation),
+			new PointD (rectangle.EndLocation ().X, rectangle.Location ().Y).Transformed (rotation)
+		];
+	}
+
+	// TODO-GTK4 (bindings) - gdk_content_provider_new_union isn't generated currently.
+	/// <summary>
+	/// Manual wrapper for gdk_content_provider_new_union() to combine Gdk.ContentProvider's.
+	/// </summary>
+	public static Gdk.ContentProvider CreateContentProviderUnion (Gdk.ContentProvider[] providers)
+	{
+		IntPtr[] providerHandles = new IntPtr[providers.Length];
+		for (int i = 0; i < providers.Length; i++) {
+			providerHandles[i] = providers[i].Handle.DangerousGetHandle ();
+			// Add ref since native code will take ownership, but our managed ref still exists.
+			GObject.Internal.Object.Ref (providerHandles[i]);
+		}
+
+		IntPtr result = Gdk.Internal.ContentProvider.NewUnion (providerHandles, (nuint) providers.Length);
+
+		return (Gdk.ContentProvider) GObject.Internal.InstanceWrapper.WrapHandle<Gdk.ContentProvider> (result, ownedRef: true);
 	}
 }
