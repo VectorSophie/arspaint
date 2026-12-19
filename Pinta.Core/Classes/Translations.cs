@@ -82,14 +82,22 @@ public static class Translations
 	/// <summary>
 	/// Returns a list of the language codes (e.g. 'fr', 'en_CA') that Pinta has translations for.
 	/// The list is not in any particular order.
+	/// If the locale directory does not exist (e.g. a development build without
+	/// -p:BuildTranslations=true), the list is empty and only the default language is available.
 	/// </summary>
 	public static IEnumerable<string> GetAvailableLanguages ()
+		=> GetAvailableLanguages (locale_dir);
+
+	internal static IEnumerable<string> GetAvailableLanguages (string localeDir)
 	{
+		if (string.IsNullOrEmpty (localeDir) || !Directory.Exists (localeDir))
+			return [];
+
 		string moFile = $"{PintaTextDomain}.mo";
 
 		// List folders in the locale dir if they contain Pinta's translation file.
 		// On Linux, the folder might e.g. be /usr/share/locale which contains additional languages.
-		DirectoryInfo dirInfo = new (locale_dir);
+		DirectoryInfo dirInfo = new (localeDir);
 		return dirInfo.EnumerateDirectories ()
 			.Where (dir => File.Exists (Path.Combine (dir.FullName, "LC_MESSAGES", moFile)))
 			.Select (dir => dir.Name);
