@@ -81,6 +81,9 @@ jobs:
 
   build-macos:
     runs-on: macos-15
+    env:
+      # Forks without the signing secrets still build an (unsigned) installer.
+      MAC_SIGNING: ${{ secrets.MAC_CERTS_BASE64 != '' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -89,9 +92,6 @@ jobs:
       with:
         dotnet-version: ${{env.DOTNET_VERSION}}
     - name: Install Dependencies
-      env:
-        # Work around webp-pixbuf-loader issue: https://github.com/Homebrew/homebrew-core/issues/139497
-        HOMEBREW_NO_INSTALL_FROM_API: 1
       run: brew install libadwaita adwaita-icon-theme gettext webp-pixbuf-loader
     - name: Build
       run: dotnet build Pinta.sln -c Release -p:BuildTranslations=true
@@ -102,7 +102,7 @@ jobs:
       run: dotnet test Pinta.sln -c Release
 
     - name: Add Cert to Keychain
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && env.MAC_SIGNING == 'true'
       uses: apple-actions/import-codesign-certs@v7
       with:
         p12-file-base64: ${{ secrets.MAC_CERTS_BASE64 }}
@@ -114,7 +114,11 @@ jobs:
         MAC_DEV_PASSWORD: ${{ secrets.MAC_DEV_PASSWORD }}
       run: |
         cd installer/macos
-        ./build_installer.sh osx-arm64
+        if [ "$MAC_SIGNING" = "true" ]; then
+          ./build_installer.sh osx-arm64
+        else
+          ./build_installer.sh --skip-signing osx-arm64
+        fi
 
     - name: Upload Installer
       if: github.event_name != 'pull_request'
