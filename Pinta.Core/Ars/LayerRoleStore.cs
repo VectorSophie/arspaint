@@ -30,6 +30,13 @@ public static class LayerRoleStore
 
 		RoleChanged?.Invoke (null, new LayerRoleChangedEventArgs (layer, role));
 	}
+
+	/// <summary>
+	/// Gives <paramref name="target"/> the same role as <paramref name="source"/>,
+	/// e.g. when a layer is duplicated.
+	/// </summary>
+	public static void CopyRole (UserLayer source, UserLayer target)
+		=> Set (target, Get (source));
 }
 
 public sealed class LayerRoleChangedEventArgs (UserLayer layer, LayerRole role) : EventArgs

@@ -211,6 +211,7 @@ public sealed class DocumentLayers
 		layer.Hidden = source.Hidden;
 		layer.Opacity = source.Opacity;
 		layer.BlendMode = source.BlendMode;
+		Ars.LayerRoleStore.CopyRole (source, layer); // ARSPaint: the copy keeps the layer role
 
 		user_layers.Insert (++CurrentUserLayerIndex, layer);
 

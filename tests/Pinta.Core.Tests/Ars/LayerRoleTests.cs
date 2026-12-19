@@ -49,6 +49,59 @@ internal sealed class LayerRoleTests
 		Assert.That (LayerRoleStore.Get (b), Is.EqualTo (LayerRole.Generic));
 	}
 
+	[TestCase (LayerRole.Generic)]
+	[TestCase (LayerRole.Reference)]
+	[TestCase (LayerRole.Ink)]
+	[TestCase (LayerRole.Color)]
+	[TestCase (LayerRole.Shade)]
+	public void CopyRoleGivesTargetTheSourceRole (LayerRole role)
+	{
+		UserLayer source = NewLayer ();
+		UserLayer target = NewLayer ();
+		LayerRoleStore.Set (source, role);
+		LayerRoleStore.CopyRole (source, target);
+		Assert.That (LayerRoleStore.Get (target), Is.EqualTo (role));
+		Assert.That (LayerRoleStore.Get (source), Is.EqualTo (role));
+	}
+
+	[Test]
+	public void CopyRoleFromGenericClearsTargetRole ()
+	{
+		UserLayer source = NewLayer ();
+		UserLayer target = NewLayer ();
+		LayerRoleStore.Set (target, LayerRole.Shade);
+		LayerRoleStore.CopyRole (source, target);
+		Assert.That (LayerRoleStore.Get (target), Is.EqualTo (LayerRole.Generic));
+	}
+
+	[Test]
+	public void CopiedRoleIsIndependentOfSource ()
+	{
+		UserLayer source = NewLayer ();
+		UserLayer target = NewLayer ();
+		LayerRoleStore.Set (source, LayerRole.Ink);
+		LayerRoleStore.CopyRole (source, target);
+		LayerRoleStore.Set (source, LayerRole.Reference);
+		Assert.That (LayerRoleStore.Get (target), Is.EqualTo (LayerRole.Ink));
+	}
+
+	[Test]
+	public void CopyRoleRaisesRoleChangedForTarget ()
+	{
+		UserLayer source = NewLayer ();
+		UserLayer target = NewLayer ();
+		LayerRoleStore.Set (source, LayerRole.Color);
+		UserLayer? changed = null;
+		void Handler (object? _, LayerRoleChangedEventArgs e) { if (e.Layer == target) changed = e.Layer; }
+		LayerRoleStore.RoleChanged += Handler;
+		try {
+			LayerRoleStore.CopyRole (source, target);
+		} finally {
+			LayerRoleStore.RoleChanged -= Handler;
+		}
+		Assert.That (changed, Is.SameAs (target));
+	}
+
 	[TestCase (LayerRole.Generic, null)]
 	[TestCase (LayerRole.Reference, "[REF]")]
 	[TestCase (LayerRole.Ink, "[INK]")]
